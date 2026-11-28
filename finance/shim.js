@@ -258,7 +258,8 @@
     });
     key = k; ghToken = tok;
     data = normData(payload.данные || payload);
-    await getSha();
+    // не ждём GitHub: страница должна открыться сразу, sha доберём перед записью
+    getSha();
   }
 
   async function saveVault() {
