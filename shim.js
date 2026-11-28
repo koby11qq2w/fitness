@@ -201,6 +201,46 @@
       data.updated = Math.floor(Date.now() / 1000);
       return { ok: true, workout: w, updated: data.updated };
     }
+    if (path === "/api/workout/item/move") {
+      const ex = String(b.ex || "").trim().slice(0, 40);
+      const from = String(b.d || "").slice(0, 10), to = String(b.to || "").slice(0, 10);
+      const isDate = (s) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+        const [yy, mm, dd] = s.split("-").map(Number);
+        const dt = new Date(yy, mm - 1, dd);
+        return dt.getFullYear() === yy && dt.getMonth() === mm - 1 && dt.getDate() === dd;
+      };
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(ex) || !isDate(from) || !isDate(to)) throw new Error("неверные данные");
+      if (from === to) return { ok: true, d: to };
+      const log = data.log[p];
+      const arr = log[ex] || [];
+      const moving = arr.filter((e) => e.d === from);
+      if (!moving.length) throw new Error("у этого упражнения нет записи на эту дату");
+      for (const e of moving) e.d = to;
+      arr.sort((x, y) => (x.d < y.d ? -1 : 1));
+      const plans = data.workouts[p];
+      let oldPlan = plans.find((w) => w.d === from);
+      if (oldPlan && oldPlan.ex.includes(ex)) {
+        oldPlan.ex = oldPlan.ex.filter((x) => x !== ex);
+        if (!oldPlan.ex.length && !Object.values(log).some((a) => a.some((e) => e.d === from))) {
+          data.workouts[p] = plans.filter((w) => w !== oldPlan);
+        }
+      }
+      let newPlan = plans.find((w) => w.d === to);
+      if (newPlan) {
+        if (!newPlan.ex.includes(ex)) newPlan.ex.push(ex);
+      } else {
+        const exs = [];
+        for (const [eid, a] of Object.entries(log)) {
+          if (a.some((e) => e.d === to) && !exs.includes(eid)) exs.push(eid);
+        }
+        newPlan = { id: "w-" + to, d: to, ex: exs, created: Math.floor(Date.now() / 1000) };
+        plans.push(newPlan);
+        plans.sort((a, c) => (a.d < c.d ? -1 : 1));
+      }
+      data.updated = Math.floor(Date.now() / 1000);
+      return { ok: true, d: to, workout: newPlan, updated: data.updated };
+    }
     if (path === "/api/workout/move") {
       const from = String(b.d || "").slice(0, 10), to = String(b.to || "").slice(0, 10);
       const isDate = (s) => {

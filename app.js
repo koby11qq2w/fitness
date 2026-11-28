@@ -1170,6 +1170,7 @@ function renderWorkoutDetail(date) {
       </div>
       <div class="wk-item-actions">
         <button class="ghost-add" data-wklog="${id}">Записать</button>
+        ${entries.length ? `<button class="ghost-add" data-wkmove="${id}">Перенести</button>` : ""}
         ${inPlan && !entries.length ? `<button class="wk-del" data-wkrm="${id}" title="Убрать из плана">×</button>` : ""}
       </div>
     </div>`;
@@ -1202,8 +1203,45 @@ function renderWorkoutDetail(date) {
     };
   }
   box.querySelectorAll("[data-wklog]").forEach((b) => { b.onclick = () => openEx(b.dataset.wklog, { date }); });
+  box.querySelectorAll("[data-wkmove]").forEach((b) => { b.onclick = () => openExerciseDateMove(b.dataset.wkmove, date); });
   box.querySelectorAll("[data-wkrm]").forEach((b) => { b.onclick = () => removeFromWorkout(date, b.dataset.wkrm); });
 }
+function openExerciseDateMove(exId, date) {
+  const EX = allExercises().find((x) => x.id === exId);
+  if (!EX) return;
+  $("dlg-in").innerHTML = `<div class="dlg-head"><div><h2 id="dlg-title">Перенести упражнение</h2>
+      <div class="sub2">${esc(EX.name)} · ${fmtD(date, true)}</div></div>
+      <button class="x" id="dlg-x" aria-label="Закрыть">×</button></div>
+    <div class="dlg-body">
+      <label class="ns-date">новая дата <input type="date" id="wk-item-date" value="${date}" max="${today()}"></label>
+      <div class="new-actions"><button class="save-btn" id="wk-item-save">Перенести</button></div>
+    </div>`;
+  $("dlg-x").onclick = closeDlg;
+  $("wk-item-save").onclick = async () => {
+    const nd = ($("wk-item-date") && $("wk-item-date").value) || date;
+    if (nd === date) { closeDlg(); return; }
+    const btn = $("wk-item-save");
+    btn.disabled = true; btn.textContent = "Переношу…";
+    try {
+      const r = await fetch("/api/workout/item/move", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: state.p, ex: exId, d: date, to: nd }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "не перенеслось");
+      state.data = await (await fetch("/api/data", { cache: "no-store" })).json();
+      state.wkDate = nd;
+      closeDlg();
+      refresh();
+      toast("Перенесено на " + fmtD(nd, true));
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Перенести";
+      toast("Ошибка: " + e.message, true);
+    }
+  };
+  openDlg();
+}
+
 function openWorkoutDateEdit(date) {
   $("dlg-in").innerHTML = `<div class="dlg-head"><div><h2 id="dlg-title">Дата тренировки</h2>
       <div class="sub2">перенести тренировку и все записи этого дня</div></div>
