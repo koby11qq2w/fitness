@@ -250,7 +250,8 @@
     const v = await r.json();
     const k = await derive(pw, unb64(v.salt));
     const payload = await decryptObj(k, v.dataIv, v.data);
-    const tok = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(v.tokenIv) }, k, unb64(v.token)));
+    let tok = dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(v.tokenIv) }, k, unb64(v.token)));
+    try { tok = JSON.parse(tok); } catch (e) {}  // Python кладёт строку в JSON — снимаем кавычки
     vault = Object.assign({}, v, {
       выписка: payload.выписка || null,
       категории: payload.категории || CATEGORIES,
