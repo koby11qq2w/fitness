@@ -201,6 +201,30 @@
       data.updated = Math.floor(Date.now() / 1000);
       return { ok: true, workout: w, updated: data.updated };
     }
+    if (path === "/api/workout/move") {
+      const from = String(b.d || "").slice(0, 10), to = String(b.to || "").slice(0, 10);
+      const isDate = (s) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+        const [yy, mm, dd] = s.split("-").map(Number);
+        const dt = new Date(yy, mm - 1, dd);
+        return dt.getFullYear() === yy && dt.getMonth() === mm - 1 && dt.getDate() === dd;
+      };
+      if (!isDate(from) || !isDate(to)) throw new Error("неверная дата");
+      if (from === to) return { ok: true, d: to };
+      const arr = data.workouts[p];
+      const targetPlan = arr.some((w) => w.d === to);
+      const targetEntries = Object.values(data.log[p]).some((a) => a.some((e) => e.d === to));
+      if (targetPlan || targetEntries) throw new Error("На эту дату уже есть тренировка");
+      let moved = false;
+      const plan = arr.find((w) => w.d === from);
+      if (plan) { plan.d = to; plan.id = "w-" + to; moved = true; }
+      for (const a of Object.values(data.log[p])) for (const e of a) if (e.d === from) { e.d = to; moved = true; }
+      if (!moved) throw new Error("нечего переносить");
+      arr.sort((a, c) => (a.d < c.d ? -1 : 1));
+      for (const a of Object.values(data.log[p])) a.sort((x, y) => (x.d < y.d ? -1 : 1));
+      data.updated = Math.floor(Date.now() / 1000);
+      return { ok: true, d: to, updated: data.updated };
+    }
     if (path === "/api/workout/delete") {
       const wid = String(b.id || "");
       const arr = data.workouts[p]; const next = arr.filter((x) => x.id !== wid);

@@ -1182,11 +1182,13 @@ function renderWorkoutDetail(date) {
     <div class="wk-sum">${st.ids.length} ${plural(st.ids.length, "упражнение", "упражнения", "упражнений")} · ${st.sets} ${plural(st.sets, "подход", "подхода", "подходов")}${st.tonnage ? " · " + num(st.tonnage) + " т" : ""}</div>
     <div class="new-actions">
       <button class="save-btn" id="wk-add">+ Добавить упражнение</button>
+      <button class="ghost-add" id="wk-date-edit">Редактировать дату</button>
       ${plan ? `<button class="ghost-add" id="wk-plan-del">Удалить тренировку</button>` : ""}
     </div>
     <div class="wk-items">${items || `<div class="empty-note">В тренировке пока нет упражнений.</div>`}</div>`;
   $("wk-back").onclick = () => { state.wkDate = null; renderWorkouts(); };
   $("wk-add").onclick = () => openWorkoutPicker(date);
+  $("wk-date-edit").onclick = () => openWorkoutDateEdit(date);
   const del = $("wk-plan-del");
   if (del) {
     let armed = false;
@@ -1202,6 +1204,44 @@ function renderWorkoutDetail(date) {
   box.querySelectorAll("[data-wklog]").forEach((b) => { b.onclick = () => openEx(b.dataset.wklog, { date }); });
   box.querySelectorAll("[data-wkrm]").forEach((b) => { b.onclick = () => removeFromWorkout(date, b.dataset.wkrm); });
 }
+function openWorkoutDateEdit(date) {
+  $("dlg-in").innerHTML = `<div class="dlg-head"><div><h2 id="dlg-title">Дата тренировки</h2>
+      <div class="sub2">перенести тренировку и все записи этого дня</div></div>
+      <button class="x" id="dlg-x" aria-label="Закрыть">×</button></div>
+    <div class="dlg-body">
+      <label class="ns-date">дата <input type="date" id="wk-date-new" value="${date}" max="${today()}"></label>
+      <div class="new-actions"><button class="save-btn" id="wk-date-save">Сохранить</button></div>
+    </div>`;
+  $("dlg-x").onclick = closeDlg;
+  $("wk-date-save").onclick = async () => {
+    const nd = ($("wk-date-new") && $("wk-date-new").value) || date;
+    if (nd === date) { closeDlg(); return; }
+    if (workoutByDate(nd) || workoutExerciseIds(nd).length) {
+      toast("На эту дату уже есть тренировка", true);
+      return;
+    }
+    const btn = $("wk-date-save");
+    btn.disabled = true; btn.textContent = "Переношу…";
+    try {
+      const r = await fetch("/api/workout/move", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profile: state.p, d: date, to: nd }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "не перенеслось");
+      state.data = await (await fetch("/api/data", { cache: "no-store" })).json();
+      state.wkDate = nd;
+      closeDlg();
+      refresh();
+      toast("Дата изменена");
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Сохранить";
+      toast("Ошибка: " + e.message, true);
+    }
+  };
+  openDlg();
+}
+
 async function saveWorkoutPlan(date, ex) {
   const r = await fetch("/api/workout", {
     method: "POST", headers: { "Content-Type": "application/json" },
