@@ -156,15 +156,19 @@ function renderGoals() {
 
 function renderCards() {
   const s = state.итоги || {};
-  const freeBad = (s.свободно || 0) < 0;
+  const envPlan = round100(s.конверты_в_месяц || 0);
+  const onLife = (s.свободно || 0) - envPlan;
+  const freeBad = onLife < 0;
   const capPct = pctOf((s.активы || 0) - (s.долги || 0), s.активы);
-  const freePct = pctOf(s.свободно, s.доход);
+  const freePct = pctOf(onLife, s.доход);
+  const freeHint = envPlan
+    ? `в месяц ${money(s.свободно)} − ${money(envPlan)} накопления (подушка + бизнес)`
+    : `${money(s.доход)} доход − ${money(s.обязательные)} обязательные − ${money(s.взносы_в_цели)} цели`;
   const cards = [
-    `<div class="card ${freeBad ? "bad" : freePct >= 20 ? "ok" : "warn"}"><div class="label">Свободно в месяц</div>
-      <div class="value">${money(s.свободно)}</div>
-      <div class="hint">${money(s.доход)} доход − ${money(s.обязательные)} обязательные − ${money(s.взносы_в_цели)} цели${s.план_доход ? ` · с января +${money(s.план_доход - s.доход)}` : ""}</div>
-      <div class="hint fact ${(s.свободно_факт || 0) < 0 ? "bad" : ""}">по факту: ${money(s.свободно_факт)} <span class="muted">(аренда ${money(s.аренда_переводом)} переводом + траты ${money(s.траты_факт)} по уведомлениям)</span></div>
-      <div class="meter"><i class="${freeBad ? "bad" : freePct >= 20 ? "ok" : "warn"}" style="width:${freePct}%" title="свободно ${freePct.toFixed(0)} % от дохода"></i></div></div>`,
+    `<div class="card ${freeBad ? "bad" : freePct >= 20 ? "ok" : "warn"}"><div class="label">Свободно на жизнь</div>
+      <div class="value">${money(onLife)}</div>
+      <div class="hint">${freeHint}</div>
+      <div class="meter"><i class="${freeBad ? "bad" : freePct >= 20 ? "ok" : "warn"}" style="width:${freePct}%" title="на жизнь ${freePct.toFixed(0)} % от дохода"></i></div></div>`,
     `<div class="card ${capPct >= 80 ? "ok" : capPct >= 50 ? "warn" : "bad"}"><div class="label">Чистый капитал</div>
       <div class="value">${money(s.чистый_капитал)}</div>
       <div class="hint">${money(s.активы)} активы − ${money(s.долги)} долги</div>
