@@ -156,31 +156,19 @@ function renderGoals() {
 
 function renderCards() {
   const s = state.итоги || {};
-  const reserveBad = (s.подушка_мес || 0) < (s.подушка_цель || 0);
   const freeBad = (s.свободно || 0) < 0;
   const capPct = pctOf((s.активы || 0) - (s.долги || 0), s.активы);
   const freePct = pctOf(s.свободно, s.доход);
-  const reservePct = pctOf(s.подушка_мес, s.подушка_цель);
-  const janFree = (s.свободно || 0) + (s.план_доход ? s.план_доход - s.доход : 0);
-  const janPct = pctOf(janFree, s.план_доход || s.доход);
   const cards = [
-    `<div class="card ${capPct >= 80 ? "ok" : capPct >= 50 ? "warn" : "bad"}"><div class="label">Чистый капитал</div>
-      <div class="value">${money(s.чистый_капитал)}</div>
-      <div class="hint">${money(s.активы)} активы − ${money(s.долги)} долги</div>
-      <div class="meter"><i class="${capPct >= 80 ? "ok" : capPct >= 50 ? "warn" : "bad"}" style="width:${capPct}%" title="своё ${capPct.toFixed(0)} % от активов"></i></div></div>`,
     `<div class="card ${freeBad ? "bad" : freePct >= 20 ? "ok" : "warn"}"><div class="label">Свободно в месяц</div>
       <div class="value">${money(s.свободно)}</div>
       <div class="hint">${money(s.доход)} доход − ${money(s.обязательные)} обязательные − ${money(s.взносы_в_цели)} цели${s.план_доход ? ` · с января +${money(s.план_доход - s.доход)}` : ""}</div>
       <div class="hint fact ${(s.свободно_факт || 0) < 0 ? "bad" : ""}">по факту: ${money(s.свободно_факт)} <span class="muted">(аренда ${money(s.аренда_переводом)} переводом + траты ${money(s.траты_факт)} по уведомлениям)</span></div>
       <div class="meter"><i class="${freeBad ? "bad" : freePct >= 20 ? "ok" : "warn"}" style="width:${freePct}%" title="свободно ${freePct.toFixed(0)} % от дохода"></i></div></div>`,
-    `<div class="card ${reserveBad ? "warn" : "ok"}"><div class="label">Подушка</div>
-      <div class="value">${money1(s.подушка_мес)} мес.</div>
-      <div class="hint">цель ${s.подушка_цель} мес.${s.подушка_не_хватает ? ` · не хватает ${money(s.подушка_не_хватает)}` : " · набрана"}</div>
-      <div class="meter"><i class="${reserveBad ? "warn" : "ok"}" style="width:${reservePct}%" title="подушка ${reservePct.toFixed(0)} % от цели"></i></div></div>`,
-    `<div class="card info"><div class="label">Свободно с января</div>
-      <div class="value">${money(janFree)}</div>
-      <div class="hint">доход ${money(s.план_доход || s.доход)} − ${money(s.обязательные)} обязательные</div>
-      <div class="meter"><i class="info" style="width:${janPct}%" title="свободно ${janPct.toFixed(0)} % от будущего дохода"></i></div></div>`,
+    `<div class="card ${capPct >= 80 ? "ok" : capPct >= 50 ? "warn" : "bad"}"><div class="label">Чистый капитал</div>
+      <div class="value">${money(s.чистый_капитал)}</div>
+      <div class="hint">${money(s.активы)} активы − ${money(s.долги)} долги</div>
+      <div class="meter"><i class="${capPct >= 80 ? "ok" : capPct >= 50 ? "warn" : "bad"}" style="width:${capPct}%" title="своё ${capPct.toFixed(0)} % от активов"></i></div></div>`,
   ];
   $("#cards").innerHTML = cards.join("");
   $("#updated").textContent = `данные от ${state.данные.обновлено || "—"}` +
