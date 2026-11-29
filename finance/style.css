@@ -46,7 +46,7 @@ main{padding:8px 10px 20px;display:flex;flex-direction:column;gap:8px}
 #alerts:empty{display:none}
 
 /* Плитки сверху */
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .card{background:var(--panel);border-top:2px solid var(--off);border-radius:var(--r);
   padding:8px 10px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .card .label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
