@@ -12,6 +12,8 @@ const pctOf = (a, b) => (b > 0 ? clampPct((a / b) * 100) : 0);
 let state = { данные: {}, итоги: {}, выписка: null };
 let saveTimer = null;
 
+const alimonyMonth = () => (state.данные.алименты || []).reduce((s, r) => s + num(r.сумма), 0);
+
 const SECTIONS = {
   счета: {
     panel: "panel-accounts", title: "Счета",
@@ -19,6 +21,7 @@ const SECTIONS = {
       { k: "название", t: "text", ph: "Название" },
       { k: "вид", t: "text", ph: "Вид" },
       { k: "баланс", t: "money", ph: "Баланс" },
+      { k: "примечание", t: "text", ph: "процент и сумма в месяц" },
     ],
     blank: () => ({ id: uid(), название: "", вид: "", баланс: 0, ликвидный: true, примечание: "" }),
     total: (rows) => rows.reduce((s, r) => s + num(r.баланс), 0),
@@ -42,29 +45,8 @@ const SECTIONS = {
       { k: "сумма", t: "money", ph: "В месяц", suffix: "₽/мес" },
     ],
     blank: () => ({ id: uid(), название: "", сумма: 0 }),
-    total: (rows) => rows.reduce((s, r) => s + num(r.сумма), 0),
+    total: (rows) => rows.reduce((s, r) => s + num(r.сумма), 0) + alimonyMonth(),
     totalLabel: "итого в месяц",
-  },
-  алименты: {
-    panel: "panel-alimony", title: "Алименты",
-    cols: [
-      { k: "название", t: "text", ph: "Кому / за что" },
-      { k: "сумма", t: "money", ph: "В месяц", suffix: "₽/мес" },
-    ],
-    blank: () => ({ id: uid(), название: "", сумма: 0 }),
-    total: (rows) => rows.reduce((s, r) => s + num(r.сумма), 0),
-    totalLabel: "итого в месяц",
-  },
-  долги: {
-    panel: "panel-debts", title: "Долги",
-    cols: [
-      { k: "название", t: "text", ph: "Кредит, карта" },
-      { k: "остаток", t: "money", ph: "Остаток" },
-      { k: "платёж_в_месяц", t: "money", ph: "Платёж" },
-    ],
-    blank: () => ({ id: uid(), название: "", остаток: 0, платёж_в_месяц: 0 }),
-    total: (rows) => rows.reduce((s, r) => s + num(r.остаток), 0),
-    totalLabel: "всего долга",
   },
 };
 
@@ -77,17 +59,15 @@ function rowHtml(sec, key, row, idx) {
       cells += `<td style="width:1%"><label style="display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);white-space:nowrap">
         <input type="checkbox" data-sec="${sec}" data-idx="${idx}" data-key="${c.k}" ${v === false ? "" : "checked"}>${c.label || ""}</label></td>`;
     } else if (c.t === "money") {
-      cells += `<td class="num"><input type="text" inputmode="decimal" data-money="1" data-sec="${sec}" data-idx="${idx}" data-key="${c.k}" value="${fmtInput(v)}"></td>`;
+      const cls = sec === "счета" && c.k === "баланс" ? ' class="bal-in"' : "";
+      cells += `<td class="num"><input${cls} type="text" inputmode="decimal" data-money="1" data-sec="${sec}" data-idx="${idx}" data-key="${c.k}" value="${fmtInput(v)}"></td>`;
     } else {
-      cells += `<td><input type="text" data-sec="${sec}" data-idx="${idx}" data-key="${c.k}" value="${(v ?? "").toString().replace(/"/g, "&quot;")}" placeholder="${c.ph || ""}"></td>`;
+      const cls = c.k === "примечание" ? ' class="note-in"' : "";
+      cells += `<td><input${cls} type="text" data-sec="${sec}" data-idx="${idx}" data-key="${c.k}" value="${(v ?? "").toString().replace(/"/g, "&quot;")}" placeholder="${c.ph || ""}"></td>`;
     }
   }
-  const note = sec === "счета" ? `<tr class="note-row"><td colspan="${cols.length}">
-      <input type="text" data-sec="счета" data-idx="${idx}" data-key="примечание"
-        value="${(row.примечание || "").replace(/"/g, "&quot;")}" placeholder="На что счёт">
-    </td><td style="width:1%"></td></tr>` : "";
   return `<tr data-row="${idx}">${cells}
-    <td style="width:1%"><button class="ghost" data-del="${sec}" data-idx="${idx}" title="Удалить строку">×</button></td></tr>` + note;
+    <td class="del"><button class="ghost" data-del="${sec}" data-idx="${idx}" title="Удалить строку">×</button></td></tr>`;
 }
 
 function panelHtml(sec) {
@@ -97,11 +77,20 @@ function panelHtml(sec) {
     ? rows.filter((r) => r.действует === false).reduce((a, r) => a + num(r.сумма), 0)
     : 0;
   const sum = money(s.total(rows)) + (plan ? ` <span class="muted">+${money(plan)}</span>` : "");
-  const head = s.cols.map((c) => `<th class="${c.t === "money" ? "num" : ""}">${c.ph || c.label || ""}</th>`).join("");
+  const head = s.cols.map((c) => {
+    const cls = c.k === "баланс" ? "bal-h" : c.t === "money" ? "num" : "";
+    const title = c.k === "примечание" ? "Примечание" : (c.ph || c.label || "");
+    return `<th class="${cls}">${title}</th>`;
+  }).join("");
   const body = rows.map((r, i) => rowHtml(sec, sec, r, i)).join("");
+  const alim = sec === "расходы" ? alimonyMonth() : 0;
+  const note = alim
+    ? `<p class="muted note-line">В итог входят алименты ${money(alim)} в месяц — отдельный блок убран.</p>`
+    : "";
   return `<div class="panel-head"><h2>${s.title}</h2>
       <span class="head-val"><span class="hl">${s.totalLabel}</span><b id="sum-${sec}">${sum}</b></span></div>
-    <table><thead><tr>${head}<th></th></tr></thead><tbody>${body}</tbody></table>
+    <table><thead><tr>${head}<th class="del"></th></tr></thead><tbody>${body}</tbody></table>
+    ${note}
     <div class="row-add">
       <button class="ghost" data-add="${sec}">+ добавить строку</button>
     </div>`;
@@ -294,98 +283,41 @@ function renderOps() {
     <p class="muted" style="font-size:10.5px;margin:8px 0 0">Переводы входят в траты: бот спросит, на что ушёл перевод. Не входят только снятие наличных и поступления.</p>`;
 }
 
-function renderEnvelopes() {
-  const el = document.getElementById("panel-envelopes");
-  if (!el) return;
-  const rows = state.данные.конверты || [];
-  const sum = state.итоги || {};
-  const income = num(sum.доход);
-  const total = rows.reduce((a, e) => a + round100(income * num(e.процент) / 100), 0);
-  const body = rows.map((e, i) => {
-    const pct = num(e.процент);
-    const month = round100(income * pct / 100);
-    const goal = (e.цель || 0) > 0 ? money(e.цель) : "—";
-    const left = (e.цель || 0) > 0 ? Math.max(0, e.цель - (e.накоплено || 0)) : 0;
-    const months = month > 0 && left > 0 ? Math.ceil(left / month) + " мес." : "";
-    const pctText = pct.toFixed(1).replace(".", ",") + "% от ЗП";
-    return `<tr>
-      <td><input type="text" data-sec="конверты" data-idx="${i}" data-key="название" value="${(e.название || "").replace(/"/g, "&quot;")}"></td>
-      <td class="num" style="width:135px">
-        <input type="text" inputmode="decimal" data-amount-pct="1" data-idx="${i}" value="${fmtInput(month)}">
-        <div class="muted" style="font-size:9.5px" data-pct-hint="${i}">${pctText}</div>
-      </td>
-      <td class="num" style="width:120px"><input type="text" inputmode="decimal" data-money="1" data-sec="конверты" data-idx="${i}" data-key="накоплено" value="${fmtInput(e.накоплено)}"></td>
-      <td class="num" style="width:130px"><input type="text" inputmode="decimal" data-money="1" data-sec="конверты" data-idx="${i}" data-key="цель" value="${fmtInput(e.цель)}"></td>
-      <td class="num muted">${left ? money(left) + (months ? " · " + months : "") : goal === "—" ? "—" : "готово"}</td>
-      <td style="width:1%"><button class="ghost" data-del="конверты" data-idx="${i}">×</button></td></tr>`;
-  }).join("");
-  const over = total > (sum.свободно || 0);
-  const freeAfter = (sum.свободно || 0) - total;
-  el.innerHTML = `<div class="panel-head"><h2>Счета на карте — пополнять с каждой ЗП</h2>
-      <span class="head-val ${over ? "bad" : "ok"}">${money(total)} с ЗП</span></div>
-    <table><thead><tr><th>Счёт</th><th class="num">Пополнить с ЗП</th><th class="num">Накоплено</th><th class="num">Цель</th><th class="num">Осталось</th><th></th></tr></thead>
-    <tbody>${body}</tbody></table>
-    <div class="row-add">
-      <button class="ghost" data-add="конверты">+ добавить счёт</button>
-      <span class="sum ${over ? "warn" : "ok"}">${money(total)} из ${money(sum.свободно)} ${over ? "— не хватает " + money(total - (sum.свободно || 0)) : "— останется " + money(freeAfter)}</span>
-    </div>
-    <p class="muted" style="font-size:10.5px;margin:8px 0 0">Сумму можно поправить в строке — процент от ЗП пересчитается сам. Здесь план на полную ЗП; бот пришлёт суммы по фактическому поступлению (с аванса — меньше).</p>`;
-}
+const MONTH_NAMES = ["январь", "февраль", "март", "апрель", "май", "июнь",
+  "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
 
-function renderChart() {
-  const el = document.getElementById("panel-chart");
+// Траты по категориям за текущий месяц — из уведомлений банка, а не из выписки.
+function renderMonth() {
+  const el = document.getElementById("panel-month");
   if (!el) return;
-  const st = state.выписка;
-  if (!st || !st.месяцы || !st.месяцы.length) {
-    el.innerHTML = `<div class="panel-head"><h2>График трат</h2></div>
-      <p class="muted">Выписка не загружена.</p>`;
+  const st = state.итоги.операции_месяц || {};
+  const all = (st.по_категориям || []).filter((c) => num(c.сумма) > 0);
+  const biz = all.find((c) => c.категория === "Бизнес");
+  const cats = all.filter((c) => c.категория !== "Бизнес");
+  const [y, m] = String(st.месяц || "").split("-");
+  const monthName = MONTH_NAMES[Number(m) - 1] || "";
+  const total = cats.reduce((a, c) => a + num(c.сумма), 0);
+  const palette = ["#3fbf4f", "#3b82f6", "#e6892a", "#8b5cf6", "#e6a700",
+    "#14b8a6", "#e5484d", "#60a5fa", "#ec4899", "#84cc16"];
+  const max = Math.max(...cats.map((c) => num(c.сумма)), 1);
+  const head = `<div class="panel-head"><h2>Траты по категориям</h2>
+      <span class="head-val info">${monthName ? monthName + " · " : ""}${money(total)}</span></div>`;
+  if (!cats.length) {
+    el.innerHTML = head + `<p class="muted">За этот месяц операций из уведомлений банка пока нет.</p>`;
     return;
   }
-  const mmax = Math.max(...st.месяцы.map((m) => m.расход), 1);
-  const bars = st.месяцы.map((m) => `<div class="bar-v" style="height:${Math.max(3, (m.расход / mmax) * 100)}%" title="${m.месяц}: ${money(m.расход)}"></div>`).join("");
-  const labels = st.месяцы.map((m) => `<span>${m.месяц.slice(0, 3)}</span>`).join("");
-  const peak = st.месяцы.reduce((a, b) => (b.расход > a.расход ? b : a), st.месяцы[0]);
-  const cap = `${st.месяцы[0].месяц} → ${st.месяцы[st.месяцы.length - 1].месяц} · пик: ${peak.месяц} — ${money(peak.расход)}`;
-  el.innerHTML = `<div class="panel-head"><h2>График трат</h2>
-      <span class="head-val info">${money(st.траты_в_месяц)}/мес</span></div>
-    <div class="chart">${bars}</div>
-    <div class="chart-lbl">${labels}</div>
-    <p class="muted" style="font-size:10.5px;margin:6px 0 0">${cap}</p>
-    <p class="muted" style="font-size:10.5px;margin:4px 0 0">Столбик — траты за месяц. Наличные и переводы не входят: по ним не видно, на что ушли деньги.</p>`;
-}
-
-function renderStatement() {
-  const el = document.getElementById("panel-statement");
-  const st = state.выписка;
-  if (!st) {
-    el.innerHTML = `<div class="panel-head"><h2>По выписке</h2></div>
-      <p class="muted">Выписка не загружена.</p>`;
-    return;
-  }
-  const now = {};
-  (st.категории_сейчас || []).forEach((c) => { now[c.название] = c.в_месяц; });
-  const maxNow = Math.max(...Object.values(now), 1);
-  const palette = ["#3fbf4f", "#3b82f6", "#e6892a", "#8b5cf6", "#e6a700", "#14b8a6", "#e5484d", "#60a5fa", "#ec4899", "#84cc16"];
-  const rows = st.категории.map((c, i) => {
-    const cur = now[c.название] || 0;
-    return `<tr>
-      <td style="width:36%">${c.название}</td>
-      <td style="width:22%"><div class="bar"><i style="width:${(cur / maxNow) * 100}%;background:${palette[i % palette.length]}"></i></div></td>
-      <td class="num">${money(cur)}</td>
-      <td class="num muted">${money(c.в_месяц)}</td></tr>`;
+  const rows = cats.map((c, i) => {
+    const v = num(c.сумма);
+    const pct = Math.max(2, (v / max) * 100);
+    return `<div class="cat-row" title="${esc(c.категория)} — ${money(v)}">
+      <span class="cat-name">${esc(c.категория)}</span>
+      <span class="cat-bar"><i style="width:${pct}%;background:${palette[i % palette.length]}"></i></span>
+      <span class="cat-sum">${money(v)}</span>
+    </div>`;
   }).join("");
-  el.innerHTML = `<div class="panel-head"><h2>По выписке · ${st.источник} · ${st.период}</h2>
-      <span class="head-val info">${money(st.траты_сейчас_в_месяц)}/мес</span></div>
-    <table><thead><tr><th>Категория</th><th></th><th class="num">Сейчас</th><th class="num">За год</th></tr></thead>
-      <tbody>${rows}</tbody></table>
-    <div class="chips">
-      <div class="chip c-ok">Траты сейчас<b>${money(st.траты_сейчас_в_месяц)}/мес</b></div>
-      <div class="chip">Среднее за год<b>${money(st.траты_в_месяц)}/мес</b></div>
-      <div class="chip c-warn">Наличные за 10 мес<b>${money(st.наличные_всего)}</b></div>
-      <div class="chip c-info">Переводы близким<b>${money(st.семье_всего / st.месяцев)}/мес</b></div>
-      <div class="chip">Операций<b>${st.операций}</b></div>
-    </div>
-    <p class="muted" style="font-size:10.5px;margin:8px 0 0">«Сейчас» — среднее за последние месяцы, «за год» — среднее за 10 месяцев выписки.</p>`;
+  const bizNote = biz ? ` Бизнес ${money(biz.сумма)} — отдельно, это деньги бизнеса.` : "";
+  el.innerHTML = head + `<div class="cat-chart">${rows}</div>
+    <p class="muted note-line">Личные траты по уведомлениям банка за ${monthName || "текущий месяц"}${y ? " " + y : ""}.${bizNote} Наличные, доходы и переводы между своими счетами не входят.</p>`;
 }
 
 function renderAlerts() {
@@ -412,13 +344,11 @@ function alignOps() {
 function renderAll() {
   renderCards();
   renderAlerts();
-  ["счета", "доходы", "расходы", "алименты", "долги"].forEach(renderPanel);
+  ["счета", "доходы", "расходы"].forEach(renderPanel);
   renderBusiness();
   renderOps();
-  renderEnvelopes();
+  renderMonth();
   renderGoals();
-  renderChart();
-  renderStatement();
   setTimeout(alignOps, 0);
 }
 
@@ -450,8 +380,6 @@ async function save() {
     refreshSums();
     const prEl = document.getElementById("panel-principles");
     if (prEl && !prEl.contains(document.activeElement)) renderPrinciples();
-    const envEl = document.getElementById("panel-envelopes");
-    if (!envEl.contains(document.activeElement)) renderEnvelopes();
     const goalsEl = document.getElementById("panel-goals");
     if (!goalsEl.contains(document.activeElement)) renderGoals();
     setSave("сохранено", true);
@@ -495,6 +423,7 @@ async function sendOp(payload) {
       state.итоги = res.итоги;
       renderOps();
       renderCards();
+      renderMonth();
       setSave("сохранено", true);
     }
   } catch (e) {
@@ -525,19 +454,6 @@ document.addEventListener("input", (e) => {
     scheduleSave();
     return;
   }
-  if (t.dataset && t.dataset.amountPct) {
-    const i = Number(t.dataset.idx);
-    const income = num(state.итоги.доход);
-    const amount = num(t.value);
-    const row = (state.данные.конверты || [])[i];
-    if (row && income > 0) {
-      row.процент = Math.round((amount / income) * 100 * 100) / 100;
-      const hint = document.querySelector(`[data-pct-hint="${i}"]`);
-      if (hint) hint.textContent = row.процент.toFixed(1).replace(".", ",") + "% от ЗП";
-      scheduleSave();
-    }
-    return;
-  }
   if (!t.dataset || !t.dataset.sec) return;
   const { sec, idx, key } = t.dataset;
   const i = Number(idx);
@@ -550,13 +466,6 @@ document.addEventListener("input", (e) => {
   scheduleSave();
 });
 
-document.addEventListener("change", (e) => {
-  const t = e.target;
-  if (!t.dataset || !t.dataset.amountPct) return;
-  t.value = fmtInput(num(t.value));
-  renderEnvelopes();
-});
-
 document.addEventListener("click", (e) => {
   const add = e.target.dataset && e.target.dataset.add;
   if (add) {
@@ -565,11 +474,8 @@ document.addEventListener("click", (e) => {
       ? SECTIONS[add].blank()
       : add === "принципы"
         ? { id: uid(), текст: "", соблюдаю: false }
-        : add === "конверты"
-          ? { id: uid(), название: "", процент: 0, накоплено: 0, цель: 0 }
-          : { id: uid(), название: "", стоимость: 0, накоплено: 0, в_месяц: 0 });
+        : { id: uid(), название: "", стоимость: 0, накоплено: 0, в_месяц: 0 });
     if (add === "цели") renderGoals();
-    else if (add === "конверты") renderEnvelopes();
     else if (add === "принципы") renderPrinciples();
     else renderPanel(add);
     scheduleSave();
@@ -585,7 +491,6 @@ document.addEventListener("click", (e) => {
     const i = Number(e.target.dataset.idx);
     if (i >= 0) state.данные[del].splice(i, 1);
     if (del === "цели") renderGoals();
-    else if (del === "конверты") renderEnvelopes();
     else if (del === "принципы") renderPrinciples();
     else renderPanel(del);
     refreshSums();
