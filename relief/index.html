@@ -10,7 +10,7 @@ pre{background:#20252c;padding:8px;border-radius:6px;font-size:11px;white-space:
 <div><canvas id="c" width="820" height="820"></canvas></div>
 <div class="panel">
 <b>Что двигаем</b><br>
-<button id="mMap" class="on">Карта</button><button id="mTrack">Маршрут</button><button id="mPts">Точки</button>
+<button id="mMap" class="on">Карта</button><button id="mTrack">Маршрут</button><button id="mPts">Точки</button><button id="undo">↶ Назад</button>
 <div style="margin-top:8px"><span class="k">кадр (сдвиг карты):</span> <span class="v" id="oMap">0 / 0</span></div>
 <div><span class="k">поправка маршрута:</span> <span class="v" id="oTr">0 / 0</span></div>
 <div><span class="k">масштаб:</span> <span class="v" id="sc">—</span></div>
@@ -66,12 +66,13 @@ function drawMini(){
   mctx.beginPath(); D.TRACK.forEach((_,i)=>{const [a,b]=px(trackMM(i)); i?mctx.lineTo(a,b):mctx.moveTo(a,b);});
   mctx.strokeStyle='#ff6a55'; mctx.lineWidth=1; mctx.stroke();
 }
-let drag=false,lx=0,ly=0,pi=-1;
+let drag=false,lx=0,ly=0,pi=-1; const HIST=[];
+function snap(){HIST.push({s:S.s,mx:S.mx,my:S.my,tx:S.tx,ty:S.ty,mv:S.mv.map(v=>v.slice())}); if(HIST.length>40)HIST.shift();}
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
   if(S.mode==='pts'){let best=1e9; D.TRACK.forEach((_,i)=>{const [a,b]=toPx(trackMM(i));
     const d=Math.hypot(a-px,b-py); if(d<best){best=d;pi=i;}}); if(best>16)pi=-1;}
-  drag=true; lx=px; ly=py; cv.setPointerCapture(e.pointerId);});
+  snap(); drag=true; lx=px; ly=py; cv.setPointerCapture(e.pointerId);});
 window.addEventListener('pointerup',()=>{drag=false;pi=-1;});
 window.addEventListener('pointermove',e=>{ if(!drag)return;
   const r=cv.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
@@ -81,7 +82,7 @@ window.addEventListener('pointermove',e=>{ if(!drag)return;
   else if(pi>=0){for(let j=Math.max(0,pi-10);j<=Math.min(D.TRACK.length-1,pi+10);j++){
     const wgt=Math.exp(-Math.abs(j-pi)/5); S.mv[j][0]+=dx*wgt; S.mv[j][1]+=dy*wgt;}}
   draw(); drawMini();});
-cv.addEventListener('wheel',e=>{e.preventDefault();
+cv.addEventListener('wheel',e=>{e.preventDefault(); if(!e.ctrlKey)snap();
   const r=cv.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
   const X=(px-CX)/PXMM, Y=(CY-py)/PXMM, k=Math.exp(-e.deltaY*0.0012);
   const ns=Math.min(0.06,Math.max(0.004,S.s*k));
@@ -94,6 +95,7 @@ cv.addEventListener('contextmenu',e=>{e.preventDefault();
   S.mode={mMap:'map',mTrack:'track',mPts:'pts'}[id];
   ['mMap','mTrack','mPts'].forEach(x=>document.getElementById(x).classList.remove('on'));
   document.getElementById(id).classList.add('on'); draw();};});
+document.getElementById('undo').onclick=()=>{const h=HIST.pop(); if(!h)return; S.s=h.s;S.mx=h.mx;S.my=h.my;S.tx=h.tx;S.ty=h.ty;S.mv=h.mv; draw(); drawMini();};
 document.getElementById('h').addEventListener('input',e=>{document.getElementById('hv').textContent=e.target.value;});
 document.getElementById('dl').onclick=()=>{
   const out=D.TRACK.map((_,i)=>{const [x,y]=D.TRACK[i];
