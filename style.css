@@ -233,7 +233,7 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
 .new-set .ls-table input:focus{outline:none;border-color:var(--acc)}
 .new-set .ls-table input[type="checkbox"],.ls-inline .ls-table input[type="checkbox"]{width:15px;height:15px;min-width:15px;padding:0;accent-color:var(--acc);vertical-align:-2px;cursor:pointer}
 .ls-table .help-on{color:var(--acc);font-weight:700}
-.new-actions{display:flex;gap:8px;margin-top:6px;align-items:center}
+.new-actions{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap}
 .ex-form{display:flex;flex-direction:column;gap:10px}
 .ex-form label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted)}
 .ex-form .mus{display:inline-flex;flex-direction:row;align-items:center;gap:5px;color:var(--muted);font-size:11px}
