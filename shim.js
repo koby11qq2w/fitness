@@ -130,7 +130,7 @@
         if (w < 0 || w > 500 || r < 0 || r > 200) throw new Error("значение вне диапазона");
         const dw = x.dw != null && x.dw !== "" ? Math.round((+x.dw) * 10) / 10 : null;
         const dr = x.dr != null && x.dr !== "" ? Math.round(+x.dr) : null;
-        sets.push({ w, r, dw, dr });
+        sets.push({ w, r, dw, dr, a: !!x.a });
       }
       if (!sets.length) throw new Error("нет подходов");
       const best = sets.reduce((m, x) => (x.w > m.w || (x.w === m.w && x.r > m.r) ? x : m), sets[0]);

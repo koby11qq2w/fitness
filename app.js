@@ -1577,7 +1577,7 @@ function statBox(label, value, unit, sub, cls) {
 
 function setsOf(e) {
   if (e && Array.isArray(e.sets) && e.sets.length) {
-    return e.sets.map((x) => ({ w: +x.w || 0, r: +x.r || 0, dw: x.dw != null ? +x.dw : null, dr: x.dr != null ? +x.dr : null }));
+    return e.sets.map((x) => ({ w: +x.w || 0, r: +x.r || 0, dw: x.dw != null ? +x.dw : null, dr: x.dr != null ? +x.dr : null, a: !!(x && x.a) }));
   }
   const raw = (e && e.raw) || "";
   const re = /(\d+(?:[.,]\d+)?)\s*\/\s*(\d+)(?:\s*\+\s*(\d+(?:[.,]\d+)?)\s*\/\s*(\d+))?/g;
@@ -1588,6 +1588,7 @@ function setsOf(e) {
     r: parseInt(m[2], 10),
     dw: m[3] ? parseFloat(m[3].replace(",", ".")) : null,
     dr: m[4] ? parseInt(m[4], 10) : null,
+    a: false,
   });
   return out;
 }
@@ -1613,11 +1614,12 @@ function setsTableHtml(e, dateOnce) {
     <td class="num">${x.r}</td>
     <td class="num">${x.dw != null ? kg(x.dw) : "—"}</td>
     <td class="num">${x.dr != null ? x.dr : "—"}</td>
+    <td class="num${x.a ? " help-on" : ""}"${x.a ? ' title="Помощь в последних повторах"' : ""}>${x.a ? "✓" : "—"}</td>
   </tr>`;
   }).join("");
   return `<table class="ls-table"><thead><tr><th>дата</th><th class="num">подход</th>
     <th class="num">вес, кг</th><th class="num">повторы</th><th class="num">вес дропа</th>
-    <th class="num">повторы дропа</th></tr></thead><tbody>${body}</tbody></table>`;
+    <th class="num">повторы дропа</th><th class="num">помощь</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 function lastSetsHtml(e) {
   if (!e) return "";
@@ -1671,23 +1673,35 @@ function renderSetsBlock(cell, EX, e) {
   </div>`;
   cell.querySelector(".edit-entry").onclick = () => openEditSets(cell, EX, e);
 }
+function editSetRowHtml(x, n) {
+  return `<tr><td>—</td><td class="num es-n">${n}</td>
+    <td><input class="es-w" type="number" step="0.5" min="0" max="500" value="${x && x.w ? x.w : ""}"></td>
+    <td><input class="es-r" type="number" step="1" min="0" max="200" value="${x && x.r ? x.r : ""}"></td>
+    <td><input class="es-dw" type="number" step="0.5" min="0" max="500" value="${x && x.dw != null ? x.dw : ""}"></td>
+    <td><input class="es-dr" type="number" step="1" min="0" max="200" value="${x && x.dr != null ? x.dr : ""}"></td>
+    <td class="num"><input class="es-a" type="checkbox" title="Помощь в последних повторах" aria-label="Помощь в последних повторах"${x && x.a ? " checked" : ""}></td>
+  </tr>`;
+}
 function openEditSets(cell, EX, e, onCancel) {
   const rows = setsOf(e);
-  const body = rows.map((x, i) => `<tr><td>—</td><td class="num">${i + 1}</td>
-    <td><input class="es-w" type="number" step="0.5" min="0" max="500" value="${x.w || ""}"></td>
-    <td><input class="es-r" type="number" step="1" min="0" max="200" value="${x.r || ""}"></td>
-    <td><input class="es-dw" type="number" step="0.5" min="0" max="500" value="${x.dw != null ? x.dw : ""}"></td>
-    <td><input class="es-dr" type="number" step="1" min="0" max="200" value="${x.dr != null ? x.dr : ""}"></td>
-  </tr>`).join("");
+  const body = rows.map((x, i) => editSetRowHtml(x, i + 1)).join("");
   cell.innerHTML = `<div class="ls-inline">
     <div class="ls-head"><b>Редактирование тренировки</b>
       <label class="ns-date">дата <input type="date" id="edit-d" value="${e.d}" max="${today()}"></label></div>
     <div class="ls-wrap"><table class="ls-table"><thead><tr><th>дата</th><th class="num">подход</th>
       <th class="num">вес, кг</th><th class="num">повторы</th><th class="num">вес дропа</th>
-      <th class="num">повторы дропа</th></tr></thead><tbody id="edit-body">${body}</tbody></table></div>
-    <div class="new-actions"><button class="save-btn" id="edit-save">Сохранить</button>
+      <th class="num">повторы дропа</th><th class="num">помощь</th></tr></thead><tbody id="edit-body">${body}</tbody></table></div>
+    <div class="new-actions"><button type="button" class="ghost-add" id="edit-add-row">+ Добавить подход</button>
+      <button class="save-btn" id="edit-save">Сохранить</button>
       <button class="ghost-add" id="edit-cancel">Отмена</button></div>
   </div>`;
+  cell.querySelector("#edit-add-row").onclick = () => {
+    const tbody = cell.querySelector("#edit-body");
+    const n = tbody.querySelectorAll("tr").length + 1;
+    tbody.insertAdjacentHTML("beforeend", editSetRowHtml({}, n));
+    const w = tbody.querySelector("tr:last-child .es-w");
+    if (w) w.focus();
+  };
   cell.querySelector("#edit-save").onclick = () => saveEdit(cell, EX, e);
   cell.querySelector("#edit-cancel").onclick = () => onCancel ? onCancel() : renderSetsBlock(cell, EX, e);
 }
@@ -1695,11 +1709,13 @@ async function saveEdit(cell, EX, e) {
   const d = (cell.querySelector("#edit-d") && cell.querySelector("#edit-d").value) || e.d;
   const sets = Array.from(cell.querySelectorAll("#edit-body tr")).map((tr) => {
     const v = (sel) => tr.querySelector(sel).value;
+    const ck = (sel) => { const el = tr.querySelector(sel); return !!(el && el.checked); };
     return {
       w: Number(v(".es-w") || 0),
       r: Number(v(".es-r") || 0),
       dw: v(".es-dw") ? Number(v(".es-dw")) : null,
       dr: v(".es-dr") ? Number(v(".es-dr")) : null,
+      a: ck(".es-a"),
     };
   }).filter((x) => x.w > 0 || x.r > 0);
   if (!sets.length) { toast("Оставь хотя бы один подход", true); return; }
@@ -1727,6 +1743,7 @@ function newRowHtml() {
     <td><input class="ns-r" type="number" step="1" min="0" max="200" placeholder="повт."></td>
     <td><input class="ns-dw" type="number" step="0.5" min="0" max="500" placeholder="кг"></td>
     <td><input class="ns-dr" type="number" step="1" min="0" max="200" placeholder="повт."></td>
+    <td class="num"><input class="ns-a" type="checkbox" title="Помощь в последних повторах" aria-label="Помощь в последних повторах"></td>
   </tr>`;
 }
 
@@ -1846,7 +1863,7 @@ function openEx(id, opts) {
           <label class="ns-date">дата <input type="date" id="new-d" value="${state.entryDate || today()}" max="${today()}"></label></div>
         <div class="ls-wrap"><table class="ls-table"><thead><tr><th>дата</th><th class="num">подход</th>
           <th class="num">вес, кг</th><th class="num">повторы</th><th class="num">вес дропа</th>
-          <th class="num">повторы дропа</th></tr></thead><tbody id="new-body">${newRowHtml()}</tbody></table></div>
+          <th class="num">повторы дропа</th><th class="num">помощь</th></tr></thead><tbody id="new-body">${newRowHtml()}</tbody></table></div>
         <div class="new-actions"><button type="button" class="ghost-add" id="add-row">+ подход</button>
           <button type="button" class="save-btn" id="save-set">Записать тренировку</button></div>
       </div>
@@ -1913,11 +1930,13 @@ async function saveWorkout(EX) {
   const trs = Array.from($("new-body").querySelectorAll("tr"));
   const sets = trs.map((tr) => {
     const v = (sel) => tr.querySelector(sel).value;
+    const ck = (sel) => { const el = tr.querySelector(sel); return !!(el && el.checked); };
     return {
       w: Number(v(".ns-w") || 0),
       r: Number(v(".ns-r") || 0),
       dw: v(".ns-dw") ? Number(v(".ns-dw")) : null,
       dr: v(".ns-dr") ? Number(v(".ns-dr")) : null,
+      a: ck(".ns-a"),
     };
   }).filter((x) => x.w > 0 || x.r > 0);
   if (!sets.length) { toast("Заполни хотя бы один подход", true); return; }
