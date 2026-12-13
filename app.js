@@ -530,7 +530,38 @@ function sparkSvg(list, kind) {
     <circle cx="${X(vals.length - 1).toFixed(1)}" cy="${Y(metric(last, kind)).toFixed(1)}" r="2.2" fill="var(--acc)"/></svg>`;
 }
 
+const PIN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+
+function gridPins() {
+  return (state.data && state.data.pins && state.data.pins[state.p]) || [];
+}
+function gridTouches() {
+  return (state.data && state.data.touches && state.data.touches[state.p]) || {};
+}
+function lastEntryDate(exId) {
+  const a = (state.data && state.data.log && state.data.log[state.p] && state.data.log[state.p][exId]) || [];
+  return a.length ? a[a.length - 1].d : "";
+}
+function isPinned(exId) {
+  return gridPins().includes(exId);
+}
+function sortGridItems(items) {
+  const rank = new Map(gridPins().map((id, i) => [id, i]));
+  const touches = gridTouches();
+  return items.slice().sort((a, b) => {
+    const pa = rank.has(a.e.id), pb = rank.has(b.e.id);
+    if (pa !== pb) return pa ? -1 : 1;
+    if (pa && pb) return rank.get(a.e.id) - rank.get(b.e.id);
+    const da = lastEntryDate(a.e.id), db = lastEntryDate(b.e.id);
+    if (da !== db) return da < db ? 1 : -1;
+    const ta = touches[a.e.id] || 0, tb = touches[b.e.id] || 0;
+    if (ta !== tb) return tb - ta;
+    return 0;
+  });
+}
+
 function exerciseCard(EX) {
+  const pinned = isPinned(EX.id);
   const list = entriesFor(EX.id);
   const last = lastOf(list);
   const kind = EX.kind;
@@ -542,7 +573,8 @@ function exerciseCard(EX) {
   const deltaTxt = d == null ? (list.length ? "— к прошлому" : "—")
     : (d > 0 ? "+" : "") + kg(d) + " " + unit;
   const dcls = d > 0 ? "up" : d < 0 ? "down" : "";
-  return `<article class="ex" data-ex="${EX.id}" tabindex="0" role="button" aria-label="${esc(EX.name)} — подробнее">
+  return `<article class="ex${pinned ? " pinned" : ""}" data-ex="${EX.id}" tabindex="0" role="button" aria-label="${esc(EX.name)} — подробнее">
+    <button class="pin${pinned ? " on" : ""}" data-pin="${EX.id}" title="${pinned ? "Открепить" : "Закрепить"}" aria-label="${pinned ? "Открепить" : "Закрепить"} ${esc(EX.name)}">${PIN_SVG}</button>
     <div class="pic${EX.video ? " video" : EX.img ? " plate" : ""}">${EX.video ? `<video class="card-video" muted loop playsinline preload="none" poster="${EX.poster || ""}" data-src="${EX.video}"></video>` : EX.img ? `<span class="imgbox"><img class="plate-img" src="${EX.img}" alt="${esc(EX.name)}"></span>` : pictoSvg(EX)}</div>
     <div class="body">
       <div class="ex-top"><h3>${esc(EX.name)}</h3><span class="eq">${esc(EX.eq)}</span></div>
@@ -580,10 +612,10 @@ function hydrateVideos() {
 
 function renderGrid() {
   const GO = { "Грудь": 0, "Спина": 1, "Ноги": 2, "Плечи": 3, "Руки": 4, "Пресс": 5, "Другое": 6 };
-  const list = allExercises().map((e, i) => ({ e, i }))
+  const base = allExercises().map((e, i) => ({ e, i }))
     .filter((x) => state.group === "Все" || x.e.group === state.group)
-    .sort((a, b) => GO[a.e.group] - GO[b.e.group] || a.i - b.i)
-    .map((x) => x.e);
+    .sort((a, b) => GO[a.e.group] - GO[b.e.group] || a.i - b.i);
+  const list = sortGridItems(base).map((x) => x.e);
   const log = state.data ? state.data.log[state.p] || {} : {};
   const total = Object.values(log).reduce((n, a) => n + a.length, 0);
   const hello = total ? "" : `<div class="empty-note">
@@ -596,7 +628,29 @@ function renderGrid() {
     el.addEventListener("click", open);
     el.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
   });
+  $("grid").querySelectorAll("[data-pin]").forEach((b) => {
+    b.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); togglePin(b.dataset.pin); });
+    b.addEventListener("keydown", (ev) => ev.stopPropagation());
+  });
   hydrateVideos();
+}
+
+async function togglePin(exId) {
+  const pinned = isPinned(exId);
+  try {
+    const r = await fetch("/api/pin", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile: state.p, ex: exId, pinned: !pinned }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "не сохранилось");
+    if (state.data) {
+      state.data.pins = state.data.pins || {};
+      state.data.pins[state.p] = Array.isArray(j.pins) ? j.pins : [];
+    }
+    renderGrid();
+    toast(pinned ? "Откреплено" : "Закреплено");
+  } catch (e) { toast("Ошибка: " + e.message, true); }
 }
 
 function renderFilters() {

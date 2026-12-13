@@ -11,6 +11,8 @@
     measurements: { tim: [], kristina: [] },
     weights: { tim: [], kristina: [] },
     workouts: { tim: [], kristina: [] },
+    pins: { tim: [], kristina: [] },
+    touches: { tim: {}, kristina: {} },
     updated: 0,
   };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -55,6 +57,10 @@
     d.weights = d.weights || { tim: [], kristina: [] };
     d.workouts = d.workouts || { tim: [], kristina: [] };
     d.workouts.tim = d.workouts.tim || []; d.workouts.kristina = d.workouts.kristina || [];
+    d.pins = d.pins || { tim: [], kristina: [] };
+    d.pins.tim = d.pins.tim || []; d.pins.kristina = d.pins.kristina || [];
+    d.touches = d.touches || { tim: {}, kristina: {} };
+    d.touches.tim = d.touches.tim || {}; d.touches.kristina = d.touches.kristina || {};
     d.updated = d.updated || 0;
     return d;
   }
@@ -152,14 +158,16 @@
     if (p !== "tim" && p !== "kristina") throw new Error("неизвестный профиль");
     if (path === "/api/entry") {
       const { ex, entry } = cleanEntry(b);
-      (data.log[p][ex] = data.log[p][ex] || []).push(entry); sortLog(data.log[p]); data.updated = Math.floor(Date.now() / 1000);
+      (data.log[p][ex] = data.log[p][ex] || []).push(entry); sortLog(data.log[p]);
+      data.touches[p][ex] = Date.now(); data.updated = Math.floor(Date.now() / 1000);
       return { ok: true, entry, updated: data.updated };
     }
     if (path === "/api/entry/update") {
       const { ex, entry } = cleanEntry(b);
       const list = data.log[p][ex] || []; const i = list.findIndex((x) => x.id === b.id);
       if (i < 0) throw new Error("запись не найдена");
-      entry.id = b.id; list[i] = entry; sortLog(data.log[p]); data.updated = Math.floor(Date.now() / 1000);
+      entry.id = b.id; list[i] = entry; sortLog(data.log[p]);
+      data.touches[p][ex] = Date.now(); data.updated = Math.floor(Date.now() / 1000);
       return { ok: true, entry, updated: data.updated };
     }
     if (path === "/api/entry/delete") {
@@ -218,6 +226,7 @@
       if (!moving.length) throw new Error("у этого упражнения нет записи на эту дату");
       for (const e of moving) e.d = to;
       arr.sort((x, y) => (x.d < y.d ? -1 : 1));
+      data.touches[p][ex] = Date.now();
       const plans = data.workouts[p];
       let oldPlan = plans.find((w) => w.d === from);
       if (oldPlan && oldPlan.ex.includes(ex)) {
@@ -271,6 +280,15 @@
       if (next.length === arr.length) throw new Error("тренировка не найдена");
       data.workouts[p] = next; data.updated = Math.floor(Date.now() / 1000);
       return { ok: true, updated: data.updated };
+    }
+    if (path === "/api/pin") {
+      const ex = String(b.ex || "").trim().slice(0, 40);
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(ex)) throw new Error("неверное упражнение");
+      const pins = (data.pins[p] || []).filter((x) => x !== ex);
+      if (b.pinned) pins.unshift(ex);
+      data.pins[p] = pins.slice(0, 200);
+      data.updated = Math.floor(Date.now() / 1000);
+      return { ok: true, pins: data.pins[p], updated: data.updated };
     }
     if (path === "/api/weight") {
       const d = dateOf(b.d), kg = Math.round((+b.kg) * 10) / 10;

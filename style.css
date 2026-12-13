@@ -74,8 +74,17 @@ main{padding:10px 12px 22px;display:flex;flex-direction:column;gap:10px;max-widt
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ex{background:var(--panel);border-radius:var(--r);overflow:hidden;cursor:pointer;
   display:flex;flex-direction:column;border:1px solid transparent;min-width:0;
-  transition:background .12s,border-color .12s}
+  position:relative;transition:background .12s,border-color .12s}
 .ex:hover,.ex:focus-visible{background:var(--panel2);border-color:#343941;outline:none}
+.ex.pinned{border-color:rgba(94,200,242,.42)}
+.ex .pin{position:absolute;top:6px;right:6px;z-index:3;width:26px;height:26px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.16);background:rgba(11,12,14,.72);color:#c9ced5;
+  display:grid;place-items:center;padding:0;cursor:pointer;backdrop-filter:blur(4px);
+  transition:background .12s,color .12s,border-color .12s}
+.ex .pin:hover{background:#2a2e34;color:#fff}
+.ex .pin.on{background:var(--acc);border-color:transparent;color:#0b0c0e}
+.ex .pin svg{width:13px;height:13px;display:block}
+.ex .pin.on svg{fill:currentColor}
 .ex .pic{background:radial-gradient(ellipse at 50% 62%,#1e2227 0%,var(--pic) 72%);height:128px;padding:2px 8px 0;display:flex;align-items:center}
 .ex .pic svg{width:100%;height:100%;overflow:visible}
 .ex .pic.plate{background:#0b0c0e;padding:0;justify-content:center;overflow:hidden}
