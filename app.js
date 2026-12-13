@@ -731,8 +731,9 @@ function renderMeasure() {
   const box = $("measure");
   if (!state.data) { box.innerHTML = ""; return; }
   const wl = weightList(), ml = measureList();
+  const mlData = ml.filter((x) => MEAS.some((m) => x[m.k] != null));
   const lastW = wl[wl.length - 1] || null, prevW = wl[wl.length - 2] || null;
-  const lastM = ml[ml.length - 1] || null, prevM = ml[ml.length - 2] || null;
+  const lastM = mlData[mlData.length - 1] || null, prevM = mlData[mlData.length - 2] || null;
   const wDelta = lastW && prevW ? lastW.kg - prevW.kg : null;
 
   const wDef = lastW && Math.abs((new Date(today()) - new Date(lastW.d)) / 86400000) <= 3 ? lastW.d : today();
@@ -783,7 +784,7 @@ function renderMeasure() {
       <div class="mpanel-head"><b>Обхваты</b><span>см</span></div>
       <div class="qtiles">${girthTiles}</div>
       <div class="mpanel">${multiChart(girthSeries, "см")}<div class="mlegend">${legend}</div></div>
-      <div class="mform"><label class="ns-date">дата <input type="date" id="m-date" value="${mDef}" max="${today()}"></label>
+      <div class="mform" id="m-form"><label class="ns-date">дата <input type="date" id="m-date" value="${mDef}" max="${today()}"></label>
         <div class="mform-row">${MEAS.map((m) => `<label>${m.label} (см)<input type="number" step="0.1" min="0" max="400" name="${m.k}" value="${lastM && lastM[m.k] != null ? lastM[m.k] : ""}"></label>`).join("")}</div>
         <div class="new-actions"><button class="save-btn" id="m-save">Записать обхваты</button></div></div>
       <div class="ls-wrap"><table class="hist mhist"><thead><tr><th>дата</th>${MEAS.map((m) => `<th class="num">${m.label}</th>`).join("")}<th></th></tr></thead>
@@ -809,9 +810,10 @@ function renderMeasure() {
     const d = $("m-date").value || today();
     const payload = { profile: state.p, d };
     for (const m of MEAS) {
-      const el = document.querySelector(`.mpanel input[name="${m.k}"]`);
+      const el = box.querySelector(`#m-form input[name="${m.k}"]`);
       payload[m.k] = el && el.value !== "" ? el.value : null;
     }
+    if (!MEAS.some((m) => payload[m.k] != null)) { toast("Заполни хотя бы один обхват", true); return; }
     try {
       const r = await fetch("/api/measure", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const j = await r.json();
@@ -834,7 +836,7 @@ function renderMeasure() {
       if (!x) return;
       $("m-date").value = x.d;
       for (const m of MEAS) {
-        const el = box.querySelector(`.mpanel input[name="${m.k}"]`);
+        const el = box.querySelector(`#m-form input[name="${m.k}"]`);
         if (el) el.value = x[m.k] != null ? x[m.k] : "";
       }
       $("m-date").scrollIntoView({ behavior: "smooth", block: "center" });

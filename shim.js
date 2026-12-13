@@ -288,7 +288,13 @@
     }
     if (path === "/api/measure") {
       const d = dateOf(b.d), fields = ["chest", "abdomen", "glutes", "thigh", "biceps", "calf"], vals = { d };
-      for (const f of fields) vals[f] = b[f] == null || b[f] === "" ? null : Math.round((+b[f]) * 10) / 10;
+      for (const f of fields) {
+        if (b[f] == null || b[f] === "") { vals[f] = null; continue; }
+        const n = Math.round((+b[f]) * 10) / 10;
+        if (!Number.isFinite(n) || n < 0 || n > 400) throw new Error("значение вне диапазона");
+        vals[f] = n;
+      }
+      if (!fields.some((f) => vals[f] != null)) throw new Error("введи хотя бы один обхват");
       if (b.merge) {
         const old = data.measurements[p].find((x) => x.d === d);
         if (old) { for (const f of fields) if (vals[f] != null) old[f] = vals[f]; data.updated = Math.floor(Date.now() / 1000); return { ok: true, measure: old, updated: data.updated }; }
