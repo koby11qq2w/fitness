@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eee4">
+<title>Сравнение ДНК-отчётов — Тимофей и Кристина</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='32' height='64' fill='%230c141c'/%3E%3Crect x='32' width='32' height='64' fill='%23fbf8f1'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%2328c7d8'%3EТ%3C/text%3E%3Ctext x='48' y='42' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%236f7553'%3EК%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../genetics-kristina/fonts.css">
+<link rel="stylesheet" href="style.css?v=20261222a">
+</head>
+<body>
+<div id="gate" class="gate" aria-label="Вход в сравнение">
+  <div class="gate-bg"></div>
+  <div class="gate-card">
+    <div class="gate-mark" aria-hidden="true"><span>Т+К</span></div>
+    <p class="eyebrow">ДВА ДНК-ОТЧЁТА</p>
+    <h1>Сравнение</h1>
+    <p class="gate-lead">Введите пароль дневника тренировок. Он один для обоих отчётов.</p>
+    <form id="gate-form" novalidate>
+      <input id="gate-pw" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль">
+      <button type="submit" id="gate-go">Открыть сравнение</button>
+    </form>
+    <p id="gate-err" class="gate-err" role="alert"></p>
+    <p class="gate-note">Данные расшифровываются в браузере. Пароль никуда не отправляется.</p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="site-header">
+    <div class="header-in">
+      <a class="brand" href="#top" aria-label="Наверх">
+        <span class="brand-mark" aria-hidden="true"><span>Т+К</span></span>
+        <span class="brand-copy"><strong>СРАВНЕНИЕ</strong><small>два ДНК-отчёта</small></span>
+      </a>
+      <nav class="report-links" aria-label="Личные отчёты">
+        <a class="report-link tim" href="../genetics/">Отчёт Тимофея</a>
+        <a class="report-link kristina" href="../genetics-kristina/">Отчёт Кристины</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="cmp-hero" aria-label="Два отчёта">
+      <div class="hero-side tim">
+        <p class="eyebrow">ТИМОФЕЙ</p>
+        <h1 id="hero-tim-name">Тимофей Столяров</h1>
+        <div class="hero-stats">
+          <div><strong id="hero-tim-total">394</strong><span>записи</span></div>
+          <div><strong id="hero-tim-high">5</strong><span>высоких рисков</span></div>
+          <div><strong id="hero-tim-carriers">2</strong><span>носительства</span></div>
+        </div>
+        <p class="hero-genetics" id="hero-tim-genetics">mtDNA H5a6 · Y R1a1a1</p>
+        <a class="hero-link" href="../genetics/">Открыть личный отчёт →</a>
+      </div>
+      <div class="hero-vs" aria-hidden="true">VS</div>
+      <div class="hero-side kristina">
+        <p class="eyebrow">КРИСТИНА</p>
+        <h1 id="hero-k-name">Кристина Мерзлякова</h1>
+        <div class="hero-stats">
+          <div><strong id="hero-k-total">393</strong><span>записи</span></div>
+          <div><strong id="hero-k-high">5</strong><span>высоких рисков</span></div>
+          <div><strong id="hero-k-carriers">2</strong><span>носительства</span></div>
+        </div>
+        <p class="hero-genetics" id="hero-k-genetics">mtDNA I1 · Y не определяется</p>
+        <a class="hero-link" href="../genetics-kristina/">Открыть личный отчёт →</a>
+      </div>
+    </section>
+
+    <nav class="cmp-tabs" id="tabs" role="tablist" aria-label="Разделы сравнения">
+      <button type="button" data-tab="overview" class="on" role="tab">Обзор</button>
+      <button type="button" data-tab="health" role="tab">Здоровье</button>
+      <button type="button" data-tab="diet" role="tab">Питание</button>
+      <button type="button" data-tab="sport" role="tab">Спорт</button>
+      <button type="button" data-tab="abilities" role="tab">Способности</button>
+      <button type="button" data-tab="drug" role="tab">Лекарства</button>
+      <button type="button" data-tab="origin" role="tab">Происхождение</button>
+      <button type="button" data-tab="all" role="tab">Все показатели</button>
+    </nav>
+
+    <section class="section" id="overview" aria-label="Обзор сравнения">
+      <div class="section-head">
+        <div><p class="eyebrow">ГЛАВНОЕ</p><h2>Что общего и где разница</h2></div>
+        <p class="section-note">Сравнение по устойчивым ID. Показатель, которого нет в одном отчёте, так и подписан.</p>
+      </div>
+      <div class="summary-grid" id="summary-grid"></div>
+      <div class="carrier-panel" id="carrier-block"></div>
+      <div class="overview-two">
+        <article class="panel panel-pad">
+          <div class="panel-kicker"><div><p class="eyebrow">УРОВНИ</p><h3>Высокие показатели по разделам</h3></div></div>
+          <div id="high-chart" class="chart-bars"></div>
+          <p class="panel-note">Сколько высоких уровней у каждого в разделе. Это не оценка «кто лучше».</p>
+        </article>
+        <article class="panel panel-pad">
+          <div class="panel-kicker"><div><p class="eyebrow">РАСХОЖДЕНИЯ</p><h3>Где уровни разные</h3></div></div>
+          <div id="diff-chart" class="chart-bars"></div>
+          <p class="panel-note">75 общих показателей, где уровень у Тимофея и Кристины отличается.</p>
+        </article>
+      </div>
+      <article class="panel panel-pad overview-ancestry" id="overview-ancestry"></article>
+      <p class="disclaimer">Это не медицинское заключение и не оценка совместимости. Решения о здоровье и планировании семьи обсуждайте с врачом или генетиком.</p>
+    </section>
+
+    <section class="section" id="origin" aria-label="Сравнение происхождения" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">ПРОИСХОЖДЕНИЕ</p><h2>Общие корни</h2></div>
+        <p class="section-note">Этнический состав, гаплогруппы, регионы и неандертальские гены.</p>
+      </div>
+      <div id="origin-content"></div>
+    </section>
+
+    <section class="section" id="list" aria-label="Показатели" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow" id="list-eyebrow">ВСЕ ПОКАЗАТЕЛИ</p><h2 id="list-title">Полный список</h2></div>
+        <p class="section-note" id="list-note">Сравнение по каждому показателю: уровень, краткий результат и подробности.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Поиск по названиям…" autocomplete="off" aria-label="Поиск по показателям">
+        </div>
+        <label class="select-box"><span>Показать</span>
+          <select id="filter" aria-label="Фильтр показателей">
+            <option value="all">Все</option>
+            <option value="diff">Только отличия</option>
+            <option value="important">Только важное</option>
+            <option value="carriers">Совпадающие носительства</option>
+            <option value="onlyTim">Только у Тимофея</option>
+            <option value="onlyK">Только у Кристины</option>
+          </select>
+        </label>
+        <label class="select-box"><span>Сортировка</span>
+          <select id="sort" aria-label="Сортировка">
+            <option value="section">По разделам</option>
+            <option value="diff">Сначала отличия</option>
+            <option value="important">Сначала важное</option>
+            <option value="name">По названию</option>
+          </select>
+        </label>
+      </div>
+      <div class="results-meta" id="results-meta"></div>
+      <div class="cmp-list" id="list-grid"></div>
+      <button id="more" class="more-btn" type="button" hidden>Показать ещё</button>
+      <div id="empty" class="empty" hidden>
+        <p>Ничего не найдено.</p>
+        <button type="button" id="reset" class="btn-ghost">Сбросить фильтры</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-in">
+      <div>
+        <p class="footer-title">СРАВНЕНИЕ</p>
+        <p class="footer-note">Два отчёта Genotek: 394 и 393 записи. Данные расшифровываются локально.</p>
+      </div>
+      <p class="footer-warning">Не является медицинским заключением и оценкой совместимости. Решения о лечении, дозировках, обследованиях и планировании семьи — с врачом или генетиком.</p>
+      <div class="footer-links">
+        <a href="../genetics/">Тимофей</a>
+        <a href="../genetics-kristina/">Кристина</a>
+        <a href="#top">Наверх ↑</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<dialog id="detail" class="detail-dialog" aria-label="Подробности показателя">
+  <div class="dialog-shell">
+    <button id="detail-close" class="dialog-close" type="button" aria-label="Закрыть">×</button>
+    <div id="detail-content" class="dialog-content"></div>
+  </div>
+</dialog>
+
+<script src="app.js?v=20261222a"></script>
+</body>
+</html>

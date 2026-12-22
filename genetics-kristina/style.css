@@ -792,3 +792,9 @@ h1,h2,.panel h3,.section-card h3,.entry h3,.dialog-hero h2,.gate-card h1,.footer
   .gate-mark .monogram{font-size:24px}
   .main-nav{display:none}
 }
+
+/* Ссылки в подвале: сравнение и наверх */
+.footer-links{display:flex; flex-direction:column; align-items:flex-end; gap:8px}
+.footer-links a{color:var(--teal); font-size:11px; text-decoration:none; white-space:nowrap}
+.footer-links a:hover{color:var(--text)}
+@media (max-width:800px){.footer-links{align-items:flex-start}}
