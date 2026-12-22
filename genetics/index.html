@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c141c">
+<title>ДНК-отчёт — Генетика</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%230c141c'/%3E%3Cpath d='M14 7c0 8 20 8 20 17S14 33 14 41M34 7c0 8-20 8-20 17s20 9 20 17' fill='none' stroke='%2328c7d8' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261222a">
+</head>
+<body>
+<div id="gate" class="gate" aria-label="Вход в отчёт">
+  <div class="gate-bg"></div>
+  <div class="gate-card">
+    <div class="gate-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M14 7c0 8 20 8 20 17S14 33 14 41M34 7c0 8-20 8-20 17s20 9 20 17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 13h12M17 20h14M17 28h14M18 35h12" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/></svg>
+    </div>
+    <p class="eyebrow">GENOTEK · ЛИЧНЫЙ ОТЧЁТ</p>
+    <h1>ДНК-ОТЧЁТ</h1>
+    <p class="gate-lead">Введите пароль дневника тренировок. Отдельный пароль не нужен.</p>
+    <form id="gate-form" novalidate>
+      <input id="gate-pw" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль">
+      <button type="submit" id="gate-go">Открыть отчёт</button>
+    </form>
+    <p id="gate-err" class="gate-err" role="alert"></p>
+    <p class="gate-note">Данные зашифрованы в браузере. Пароль никуда не отправляется.</p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="site-header">
+    <div class="header-in">
+      <a class="brand" href="#top" aria-label="Наверх">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M14 7c0 8 20 8 20 17S14 33 14 41M34 7c0 8-20 8-20 17s20 9 20 17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M18 13h12M17 20h14M17 28h14M18 35h12" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>
+        </span>
+        <span class="brand-copy"><strong>ДНК-ОТЧЁТ</strong><small>генетический паспорт</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Разделы страницы">
+        <a href="#overview">Обзор</a>
+        <a href="#sections">Разделы</a>
+        <a href="#results">Все результаты</a>
+        <a href="https://naulight.ru/sport" target="_blank" rel="noopener">Спорт</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-angle" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">GENOTEK · ЛИЧНЫЙ ОТЧЁТ · 2026</p>
+        <h1>ГЕНЕТИКА</h1>
+        <p class="hero-lead" id="hero-patient"></p>
+        <p class="hero-sub" id="hero-sub"></p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#results">Открыть результаты</a>
+          <a class="btn-ghost" href="#overview">Что внутри</a>
+        </div>
+      </div>
+      <div class="hero-panel" aria-label="Структура отчёта">
+        <div class="hero-panel-head"><span>ОБЪЁМ ОТЧЁТА</span><span class="live-dot"></span></div>
+        <div id="hero-ring" class="hero-ring"></div>
+        <div class="hero-panel-foot">
+          <span>6 разделов</span><span>22.12.2026</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Главные цифры"></section>
+
+    <section class="section overview" id="overview">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">01 · ОБЗОР</p>
+          <h2>Что внутри</h2>
+        </div>
+        <p class="section-note">Ключевые находки и структура отчёта. Нажми на раздел, чтобы отфильтровать результаты.</p>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </section>
+
+    <section class="section sections" id="sections">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">02 · РАЗДЕЛЫ</p>
+          <h2>Шесть направлений</h2>
+        </div>
+        <p class="section-note">Здоровье и происхождение. Всего 394 записи, 393 уникальных показателя.</p>
+      </div>
+      <div class="section-grid" id="section-grid"></div>
+    </section>
+
+    <section class="section results" id="results">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">03 · ВСЕ РЕЗУЛЬТАТЫ</p>
+          <h2>Полный отчёт</h2>
+        </div>
+        <p class="section-note">Поиск по названиям, описаниям и маркерам. Нажми на карточку, чтобы раскрыть подробности.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Поиск по 394 результатам…" autocomplete="off" aria-label="Поиск по результатам">
+        </div>
+        <button id="important-toggle" class="toggle" type="button" aria-pressed="false"><span></span>Только важное</button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Фильтр по разделам"></div>
+      <div class="results-meta" id="results-meta"></div>
+      <div class="entry-grid" id="entry-grid"></div>
+      <button id="more" class="more-btn" type="button" hidden>Показать ещё</button>
+      <div id="empty" class="empty" hidden>
+        <p>Ничего не найдено.</p>
+        <button type="button" id="reset" class="btn-ghost">Сбросить поиск</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-in">
+      <div>
+        <p class="footer-title">ДНК-ОТЧЁТ</p>
+        <p class="footer-note">Данные Genotek из личного кабинета. Обновлено 22.12.2026.</p>
+      </div>
+      <p class="footer-warning">Не является медицинским заключением. Решения о лечении, дозировках и обследованиях обсуждайте с врачом.</p>
+      <a href="#top" class="footer-top">Наверх ↑</a>
+    </div>
+  </footer>
+</div>
+
+<dialog id="entry-dialog" class="entry-dialog" aria-label="Подробности результата">
+  <div class="dialog-shell">
+    <button id="dialog-close" class="dialog-close" type="button" aria-label="Закрыть">×</button>
+    <div id="dialog-content" class="dialog-content"></div>
+  </div>
+</dialog>
+
+<script src="app.js?v=20261222a"></script>
+</body>
+</html>
