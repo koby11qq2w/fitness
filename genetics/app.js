@@ -28,6 +28,7 @@
 
   let vault = null;
   let data = null;
+  let maps = null;
   let sections = [];
   let entries = [];
   let byId = new Map();
@@ -123,7 +124,7 @@
     data = d;
     gate.hidden = true;
     app.hidden = false;
-    initApp();
+    await initApp();
     window.scrollTo(0, 0);
   }
 
@@ -166,9 +167,13 @@
     if (!crypto.subtle) setGateError('Нужен HTTPS-адрес.');
   }
 
-  function initApp() {
+  async function initApp() {
     if (booted) return;
     booted = true;
+    try {
+      const mr = await fetch('maps.json?t=' + Date.now(), { cache: 'no-store' });
+      if (mr.ok) maps = await mr.json();
+    } catch (e) { maps = null; }
     const order = ['health','ancestry','diet','sport','abilities','drug'];
     sections = (data.sections || []).slice().sort((a,b) => order.indexOf(a.id) - order.indexOf(b.id));
     entries = sections.flatMap((s) => s.subsections.flatMap((sub) => sub.items.map((e) => Object.assign({}, e, { sectionTitle: s.title }))));
@@ -214,6 +219,118 @@
     const total = data.meta.total || entries.length;
     const segments = sections.map((s, i) => ({ value: s.count, total, color: colors[i % colors.length], label: s.title, gap: 3 }));
     $('hero-ring').innerHTML = ringSvg(320, 123, 17, segments, fmt(total), 'результата');
+  }
+
+
+  // ---------- карты и инфографика происхождения ----------
+  function project(lon, lat, b) {
+    const pad = b.pad == null ? 6 : b.pad;
+    const x = (lon - b.lonMin) / (b.lonMax - b.lonMin) * (b.width - 2 * pad) + pad;
+    const y = (b.latMax - lat) / (b.latMax - b.latMin) * (b.height - 2 * pad) + pad;
+    return [x, y];
+  }
+
+  function coordsToPath(coords, b) {
+    const pts = (coords || []).map((p) => project(p[0], p[1], b));
+    if (!pts.length) return '';
+    return 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1) + pts.slice(1).map((p) => 'L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  }
+
+  function worldMapSvg(geo) {
+    if (!maps || !maps.world) return '<div class="map-empty">Карта миграций недоступна.</div>';
+    const b = maps.world.bounds;
+    const countries = (maps.world.countries || []).map((c) => '<path d="' + c.d + '"><title>' + esc(c.name) + '</title></path>').join('');
+    const route = (r, cls) => {
+      if (!r || !r.route || !r.route.length) return '';
+      const d = coordsToPath(r.route, b);
+      const markers = (r.markers || []).map((m) => {
+        if (!m.coords) return '';
+        const xy = project(m.coords[0], m.coords[1], b);
+        return '<circle class="route-marker ' + cls + '" cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="2.1"><title>' + esc(m.name) + (m.ybp ? ' · ' + esc(m.ybp) + ' лет назад' : '') + '</title></circle>';
+      }).join('');
+      return '<path class="route-line ' + cls + '" d="' + d + '"/>' + markers;
+    };
+    return '<svg class="map-svg" viewBox="' + maps.world.viewBox + '" role="img" aria-label="Карта миграций предков"><g class="map-land">' + countries + '</g>' + route(geo && geo.y, 'y') + route(geo && geo.mt, 'mt') + '</svg>';
+  }
+
+  function russiaMapSvg(regions) {
+    if (!maps || !maps.russia) return '<div class="map-empty">Карта регионов недоступна.</div>';
+    const userCodes = new Set((regions || []).map((r) => r.code));
+    const paths = (maps.russia.regions || []).map((r) => {
+      const cls = userCodes.has(r.code) ? 'region user' : 'region';
+      const name = (maps.russia.names || {})[r.code] || r.code;
+      return '<path class="' + cls + '" d="' + r.d + '"><title>' + esc(name) + '</title></path>';
+    }).join('');
+    return '<svg class="map-svg map-russia" viewBox="' + maps.russia.viewBox + '" role="img" aria-label="Карта регионов"><g class="map-russia">' + paths + '</g></svg>';
+  }
+
+  function regionListHtml(regions) {
+    if (!regions || !regions.length) return '';
+    const groups = {};
+    regions.forEach((r) => {
+      const key = r.level || 0;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(r.name);
+    });
+    return Object.keys(groups).sort((a, b) => Number(a) - Number(b)).map((lvl) => {
+      const names = Array.from(new Set(groups[lvl]));
+      return '<div class="region-group"><span class="region-level">Уровень ' + esc(lvl) + '</span><div class="region-chips">' + names.map((n) => '<span class="region-chip">' + esc(n) + '</span>').join('') + '</div></div>';
+    }).join('');
+  }
+
+  function ethnicDonutHtml(eth) {
+    if (!eth) return '';
+    const comp = eth.composition || [];
+    const colors = ['#28c7d8', '#6ee7d8', '#2d7fb5', '#b79cff', '#f0a45c'];
+    const total = comp.reduce((sum, c) => sum + (Number(c.percent) || 0), 0) || 100;
+    const segs = comp.map((c, i) => ({ label: c.label, value: Number(c.percent) || 0, total, color: colors[i % colors.length], gap: 0 }));
+    const svg = ringSvg(160, 58, 14, segs, '', '', false);
+    const legend = comp.map((c, i) => '<div><span><i style="background:' + colors[i % colors.length] + '"></i>' + esc(c.label) + '</span><b>' + esc(c.percent) + ' %</b></div>').join('');
+    const clusters = (eth.clusters || []).length ? '<div class="origin-cluster">Ближайшая популяция: <b>' + esc(eth.clusters.join(', ')) + '</b></div>' : '';
+    return '<div class="origin-donut-wrap"><div class="donut" style="position:relative">' + svg + '<div class="donut-center"><div><strong>' + esc(comp.length ? comp[0].percent : 100) + ' %</strong><span>состав</span></div></div></div><div class="origin-donut-legend">' + legend + clusters + '</div></div>';
+  }
+
+  function neanderthalHtml(n) {
+    if (!n) return '';
+    const pct = n.total ? (n.found / n.total * 100) : 0;
+    const perc = n.percentile != null ? (n.percentile * 100).toFixed(1).replace('.', ',') : null;
+    return '<div class="nean-value">' + esc(fmt(n.found)) + ' <small>из ' + esc(fmt(n.total)) + ' аллелей</small></div>' +
+      '<div class="nean-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '<p class="nean-note">' + (perc ? 'Больше, чем у ' + perc + ' % клиентов Genotek.' : '') + '</p>';
+  }
+
+  function renderAncestryPanel(ancestry) {
+    const geo = data.ancestryGeo || {};
+    const ethnic = geo.ethnic || {};
+    const cards = (ancestry || []).map((e) => '<div class="ancestry-item"><span>' + esc(e.name) + '</span><strong>' + esc(cap(e.summary)) + '</strong></div>').join('');
+    return '<article class="panel panel-pad ancestry-panel" id="ancestry">' +
+      '<div class="panel-kicker"><div><p class="eyebrow">ПРОИСХОЖДЕНИЕ</p><h3>Ваши предки</h3></div><button type="button" class="panel-link" data-section="ancestry">Открыть раздел →</button></div>' +
+      '<div class="ancestry-grid">' + cards + '</div>' +
+      '<div class="origin-visual-grid">' +
+        '<div class="map-card map-world">' +
+          '<div class="map-card-head"><div><p class="eyebrow">КАРТА</p><h4>Миграции предков</h4></div><div class="map-legend"><span><i class="lg-y"></i>Y-линия</span><span><i class="lg-mt"></i>mtDNA</span></div></div>' +
+          '<div class="map-box">' + worldMapSvg(geo) + '</div>' +
+          '<p class="map-note">Маршруты Y-хромосомы и митохондриальной ДНК по древним образцам Genotek.</p>' +
+        '</div>' +
+        '<div class="map-card map-russia">' +
+          '<div class="map-card-head"><div><p class="eyebrow">РЕГИОНЫ</p><h4>Ваши регионы</h4></div><span class="map-count">' + esc((ethnic.regions || []).length) + '</span></div>' +
+          '<div class="map-box">' + russiaMapSvg(ethnic.regions || []) + '</div>' +
+          '<div class="region-list">' + regionListHtml(ethnic.regions || []) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="origin-stats-grid">' +
+        '<div class="origin-stat"><p class="eyebrow">ЭТНИЧЕСКИЙ СОСТАВ</p>' + ethnicDonutHtml(ethnic) + '</div>' +
+        '<div class="origin-stat"><p class="eyebrow">ГЕНЫ НЕАНДЕРТАЛЬЦЕВ</p>' + neanderthalHtml(geo.neanderthal) + '</div>' +
+      '</div>' +
+      '<p class="panel-note">Y- и митохондриальная линии, гены неандертальцев и этнический состав. Нажми на карточку, чтобы открыть раздел.</p>' +
+      '</article>';
+  }
+
+  function sectionBarsPanel() {
+    const max = Math.max(1, ...sections.map((s) => s.count));
+    const colors = { health: '#28c7d8', ancestry: '#6ee7d8', diet: '#2d7fb5', sport: '#b79cff', abilities: '#f0a45c', drug: '#7fd4f0' };
+    const rows = sections.map((s) => '<div class="sbar"><span>' + esc(s.title) + '</span><div class="sbar-track"><i style="width:' + Math.max(3, Math.round(s.count / max * 100)) + '%;background:' + (colors[s.id] || '#28c7d8') + '"></i></div><b>' + esc(s.count) + '</b></div>').join('');
+    return '<article class="panel panel-pad section-bars-panel"><div class="panel-kicker"><div><p class="eyebrow">СТРУКТУРА</p><h3>Разделы отчёта</h3></div><span class="origin-total">' + esc(data.meta.total) + '</span></div><div class="section-bars">' + rows + '</div><p class="panel-note">Распределение 394 записей по разделам. Нажми на карточку раздела ниже, чтобы перейти к результатам.</p></article>';
   }
 
   function renderStats() {
@@ -267,12 +384,7 @@
     ].join('');
 
     const ancestry = entries.filter((e) => e.type === 'ancestry');
-    const ancestryCards = ancestry.map((e) => '<div class="ancestry-item"><span>' + esc(e.name) + '</span><strong>' + esc(cap(e.summary)) + '</strong></div>').join('');
-    const ancestryPanel = '<article class="panel panel-pad ancestry-panel" id="ancestry">' +
-      '<div class="panel-kicker"><div><p class="eyebrow">ПРОИСХОЖДЕНИЕ</p><h3>Ваши предки</h3></div><button type="button" class="panel-link" data-section="ancestry">Открыть раздел →</button></div>' +
-      '<div class="ancestry-grid">' + ancestryCards + '</div>' +
-      '<p class="panel-note">Y- и митохондриальная линии, гены неандертальцев и этнический состав. Нажми на карточку, чтобы открыть раздел.</p>' +
-      '</article>';
+    const ancestryPanel = renderAncestryPanel(ancestry);
     $('overview-grid').innerHTML =
       '<article class="panel panel-pad">' +
         '<div class="panel-kicker"><div><p class="eyebrow">ЗДОРОВЬЕ</p><h3>Что требует внимания</h3></div></div>' +
@@ -284,6 +396,7 @@
         '<div class="bars">' + bars + '</div>' +
         '<p class="panel-note">Всего ' + esc(drug.length) + ' уникальных препаратов. Нажми на карточку, чтобы увидеть маркеры.</p>' +
       '</article>' +
+      sectionBarsPanel() +
       ancestryPanel +
       '<article class="panel panel-pad key-panel">' +
         '<div class="panel-kicker"><div><p class="eyebrow">КЛЮЧЕВЫЕ НАХОДКИ</p><h3>Что важно знать</h3></div></div>' +
@@ -295,11 +408,29 @@
       '</article>';
   }
 
+  function miniLevels(s) {
+    const counts = {};
+    (s.subsections || []).forEach((sub) => (sub.items || []).forEach((e) => { counts[e.level] = (counts[e.level] || 0) + 1; }));
+    const order = ['high', 'moderate', 'carrier', 'normal', 'low', 'nodata', 'info'];
+    const labels = { high: 'Высокий', moderate: 'Умеренный', carrier: 'Носительство', normal: 'Норма', low: 'Низкий', nodata: 'Нет данных', info: 'Результат' };
+    const colors = s.id === 'health' || s.id === 'diet'
+      ? { high: '#ff7373', moderate: '#f0a45c', carrier: '#b79cff', low: '#2b4e5b', nodata: '#7d8f9f' }
+      : (s.id === 'sport' || s.id === 'abilities')
+        ? { high: '#28c7d8', moderate: '#2d7fb5', low: '#2b4e5b', nodata: '#7d8f9f' }
+        : s.id === 'drug'
+          ? { high: '#f0a45c', normal: '#2b4e5b', nodata: '#7d8f9f' }
+          : { info: '#28c7d8' };
+    const total = s.count || 1;
+    const segments = order.filter((l) => counts[l]).map((l) => '<i style="width:' + (counts[l] / total * 100).toFixed(1) + '%;background:' + (colors[l] || '#2b4e5b') + '"></i>').join('');
+    const tip = order.filter((l) => counts[l]).map((l) => (labels[l] || l) + ': ' + counts[l]).join(' · ');
+    return '<span class="mini-levels" title="' + esc(tip) + '">' + segments + '</span>';
+  }
+
   function renderSections() {
     $('section-grid').innerHTML = sections.map((s) =>
       '<button type="button" class="section-card" data-section="' + esc(s.id) + '" aria-label="' + esc(s.title) + '">' +
         '<div class="section-card-top"><span class="section-card-icon">' + iconSvg(s.icon) + '</span><span class="section-card-count">' + esc(s.count) + '</span></div>' +
-        '<div><h3>' + esc(s.title) + '</h3><p>' + esc(s.description || '') + '</p><span class="card-link">Смотреть карточки →</span></div>' +
+        '<div><h3>' + esc(s.title) + '</h3><p>' + esc(s.description || '') + '</p>' + miniLevels(s) + '<span class="card-link">Смотреть карточки →</span></div>' +
       '</button>'
     ).join('');
   }
