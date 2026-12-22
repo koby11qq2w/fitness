@@ -168,7 +168,8 @@
   function initApp() {
     if (booted) return;
     booted = true;
-    sections = data.sections || [];
+    const order = ['health','ancestry','diet','sport','abilities','drug'];
+    sections = (data.sections || []).slice().sort((a,b) => order.indexOf(a.id) - order.indexOf(b.id));
     entries = sections.flatMap((s) => s.subsections.flatMap((sub) => sub.items.map((e) => Object.assign({}, e, { sectionTitle: s.title }))));
     byId = new Map(entries.map((e) => [e.id, e]));
 
@@ -264,6 +265,13 @@
       bar('Требуют внимания', drugAttention.length, '')
     ].join('');
 
+    const ancestry = entries.filter((e) => e.type === 'ancestry');
+    const ancestryCards = ancestry.map((e) => '<div class="ancestry-item"><span>' + esc(e.name) + '</span><strong>' + esc(cap(e.summary)) + '</strong></div>').join('');
+    const ancestryPanel = '<article class="panel panel-pad ancestry-panel" id="ancestry">' +
+      '<div class="panel-kicker"><div><p class="eyebrow">ПРОИСХОЖДЕНИЕ</p><h3>Ваши предки</h3></div><button type="button" class="panel-link" data-section="ancestry">Открыть раздел →</button></div>' +
+      '<div class="ancestry-grid">' + ancestryCards + '</div>' +
+      '<p class="panel-note">Y- и митохондриальная линии, гены неандертальцев и этнический состав. Нажми на карточку, чтобы открыть раздел.</p>' +
+      '</article>';
     $('overview-grid').innerHTML =
       '<article class="panel panel-pad">' +
         '<div class="panel-kicker"><div><p class="eyebrow">ЗДОРОВЬЕ</p><h3>Что требует внимания</h3></div></div>' +
@@ -275,6 +283,7 @@
         '<div class="bars">' + bars + '</div>' +
         '<p class="panel-note">Всего ' + esc(drug.length) + ' уникальных препаратов. Нажми на карточку, чтобы увидеть маркеры.</p>' +
       '</article>' +
+      ancestryPanel +
       '<article class="panel panel-pad key-panel">' +
         '<div class="panel-kicker"><div><p class="eyebrow">КЛЮЧЕВЫЕ НАХОДКИ</p><h3>Что важно знать</h3></div></div>' +
         '<div class="key-grid">' +
@@ -321,7 +330,7 @@
     return '<button type="button" class="' + cardClass(e) + '" data-id="' + esc(e.id) + '" aria-label="' + esc(e.name) + '">' +
       '<span class="entry-top"><span class="entry-section">' + esc(e.sectionTitle) + '</span>' + badge(e) + '</span>' +
       '<h3>' + esc(e.name) + '</h3>' +
-      '<p class="entry-group">' + esc(e.group) + '</p>' +
+      (e.type === 'ancestry' ? '' : '<p class="entry-group">' + esc(e.group) + '</p>') +
       (e.summary ? '<p class="entry-summary">' + esc(cap(e.summary)) + '</p>' : '') +
       '<span class="entry-tags">' + tags + '<span class="entry-arrow">→</span></span>' +
     '</button>';
@@ -397,7 +406,15 @@
     });
     $('overview-grid').addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-open]');
-      if (b) { openEntry(b.dataset.open); }
+      if (b) { openEntry(b.dataset.open); return; }
+      const sec = ev.target.closest('[data-section]');
+      if (sec) {
+        state.section = sec.dataset.section || 'all';
+        state.important = false; state.q = ''; state.visible = PAGE_SIZE;
+        search.value = ''; toggle.setAttribute('aria-pressed', 'false');
+        updateChips(); renderResults();
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
     entryGrid.addEventListener('click', (ev) => {
       const b = ev.target.closest('.entry');
@@ -420,7 +437,7 @@
   function renderDetail(e) {
     const tags = (e.tags || []).map((t) => '<span class="badge tone-muted">' + esc(t) + '</span>').join('');
     let html = '<div class="dialog-hero">' +
-      '<p class="eyebrow">' + esc(e.sectionTitle) + ' · ' + esc(e.group) + '</p>' +
+      '<p class="eyebrow">' + esc(e.type === 'ancestry' ? e.sectionTitle : e.sectionTitle + ' · ' + e.group) + '</p>' +
       '<h2>' + esc(e.name) + '</h2>' +
       '<div class="tags">' + badge(e) + tags + '</div>' +
       (e.summary ? '<p class="summary">' + esc(cap(e.summary)) + '</p>' : '') +

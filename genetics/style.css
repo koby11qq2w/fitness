@@ -78,7 +78,7 @@ main{display:block}
 /* Герой */
 .hero{position:relative; width:min(var(--max),calc(100% - 40px)); margin:0 auto; padding:76px 0 70px; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr); gap:44px; align-items:center; min-height:610px}
 .hero::before{content:""; position:absolute; left:0; top:24px; width:1px; height:calc(100% - 48px); background:linear-gradient(180deg, transparent, rgba(40,199,216,.5), transparent)}
-.hero-angle{position:absolute; right:-18vw; top:-15%; width:66vw; height:130%; background:linear-gradient(145deg, rgba(40,199,216,.28), rgba(20,155,181,.06) 58%, transparent 78%); clip-path:polygon(35% 0,100% 0,100% 100%,0 100%); pointer-events:none}
+.hero-angle{position:absolute; right:0; top:-15%; width:58vw; height:130%; background:linear-gradient(145deg, rgba(40,199,216,.28), rgba(20,155,181,.06) 58%, transparent 78%); clip-path:polygon(35% 0,100% 0,100% 100%,0 100%); pointer-events:none}
 .hero-angle::after{content:""; position:absolute; left:18%; top:8%; width:74%; height:84%; background:linear-gradient(145deg, rgba(40,199,216,.16), rgba(40,199,216,0)); clip-path:polygon(35% 0,100% 0,100% 100%,0 100%)}
 .hero-copy{position:relative; z-index:2; padding-left:26px; min-width:0}
 .hero h1{margin:0; font-size:clamp(64px,9.5vw,140px); line-height:.82; letter-spacing:-.075em; font-weight:800; text-transform:uppercase; color:#f4fbfd; text-shadow:0 0 60px rgba(40,199,216,.12)}
@@ -206,7 +206,7 @@ main{display:block}
 .chip b{font-weight:500; opacity:.55; margin-left:4px; font-size:10px}
 .chip:hover{color:var(--text); border-color:var(--line-2)}
 .chip.on{background:rgba(40,199,216,.13); border-color:rgba(40,199,216,.5); color:#d4f7fb}
-.results-meta{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 18px; color:var(--muted); font-size:11px}
+.results-meta{display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:5px; margin:0 0 18px; color:var(--muted); font-size:11px}
 .results-meta strong{color:var(--text); font-weight:600}
 .entry-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line)}
 .entry{position:relative; border:0; border-left:2px solid rgba(255,255,255,.08); background:linear-gradient(145deg, rgba(18,33,46,.95), rgba(12,23,33,.97)); color:var(--text); text-align:left; padding:17px 17px 16px 19px; min-height:180px; display:flex; flex-direction:column; gap:8px; cursor:pointer; transition:background .16s,transform .16s; overflow:hidden}
@@ -386,3 +386,17 @@ main{display:block}
 .key-list li:last-child{border-bottom:0}
 /* Кольцо здоровья: тоньше и без дублирующей подписи в SVG */
 .donut .ring-bg,.donut .ring-seg{stroke-width:14}
+
+
+/* Заметный блок происхождения в обзоре */
+.ancestry-panel{grid-column:1/-1}
+.ancestry-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:2px}
+.ancestry-item{position:relative; background:rgba(10,21,31,.72); padding:18px 17px 17px; min-height:122px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden}
+.ancestry-item::after{content:""; position:absolute; right:-28px; bottom:-34px; width:96px; height:96px; border:1px solid rgba(40,199,216,.16); transform:rotate(30deg); pointer-events:none}
+.ancestry-item span{display:block; color:var(--muted); font-size:9.5px; line-height:1.35; letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px; padding-right:10px}
+.ancestry-item strong{display:block; color:#f2fbfe; font-size:17px; line-height:1.25; letter-spacing:-.025em; font-weight:700; overflow-wrap:anywhere}
+.ancestry-item small{display:block; margin-top:7px; color:var(--teal); font-size:10.5px; line-height:1.35}
+.panel-link{border:1px solid rgba(40,199,216,.38); background:rgba(40,199,216,.08); color:#bff4f8; padding:7px 10px; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; white-space:nowrap}
+.panel-link:hover{background:rgba(40,199,216,.16); border-color:rgba(40,199,216,.65)}
+@media (max-width:900px){ .ancestry-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:520px){ .ancestry-grid{grid-template-columns:1fr} }
