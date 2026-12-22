@@ -359,6 +359,8 @@
     if (!item) return;
     dialogContent.innerHTML = detailHtml(item);
     dialog.showModal();
+    document.body.style.overflow = 'hidden';
+    dialogContent.scrollTop = 0;
   }
 
   function renderOrigin() {
@@ -480,6 +482,7 @@
     });
     dialogClose.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (ev) => { if (ev.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { document.body.style.overflow = ''; });
     window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && dialog.open) dialog.close(); });
   }
 
