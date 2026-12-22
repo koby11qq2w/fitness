@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3eee4">
+<title>Кристина — ДНК-отчёт</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%236f7553'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia,serif' font-size='32' fill='%23fbf8f1'%3EК%2B%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css?v=20261222e">
+</head>
+<body>
+<div id="gate" class="gate" aria-label="Вход в отчёт">
+  <div class="gate-bg"></div>
+  <div class="gate-card">
+    <div class="gate-mark" aria-hidden="true"><span class="monogram">К+</span></div>
+    <p class="eyebrow">GENOTEK · ЛИЧНЫЙ ОТЧЁТ</p>
+    <h1>КРИСТИНА</h1>
+    <p class="gate-lead">Введите пароль дневника тренировок. Отдельный пароль не нужен.</p>
+    <form id="gate-form" novalidate>
+      <input id="gate-pw" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль">
+      <button type="submit" id="gate-go">Открыть отчёт</button>
+    </form>
+    <p id="gate-err" class="gate-err" role="alert"></p>
+    <p class="gate-note">Данные зашифрованы в браузере. Пароль никуда не отправляется.</p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="site-header">
+    <div class="header-in">
+      <a class="brand" href="#top" aria-label="Наверх">
+        <span class="brand-mark" aria-hidden="true"><span class="monogram">К+</span></span>
+        <span class="brand-copy"><strong>КРИСТИНА</strong><small>генетический отчёт</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Разделы страницы">
+        <a href="#overview">Обзор</a>
+        <a href="#ancestry">Происхождение</a>
+        <a href="#sections">Разделы</a>
+        <a href="#results">Все результаты</a>
+        <a href="https://naulight.ru/sport" target="_blank" rel="noopener">Спорт</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-angle" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p class="hero-hello">Привет, я</p>
+        <h1>КРИСТИНА</h1>
+        <p class="hero-lead" id="hero-patient">генетический отчёт</p>
+        <p class="hero-sub" id="hero-sub"></p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#results">Смотреть результаты</a>
+          <a class="btn-ghost" href="#ancestry">Происхождение</a>
+        </div>
+      </div>
+      <div class="hero-panel" aria-label="Структура отчёта">
+        <svg class="hero-botanical" viewBox="0 0 360 420" aria-hidden="true">
+          <path d="M84 388C92 300 132 226 208 164" fill="none" stroke="#8f9570" stroke-width="2"/>
+          <path d="M114 300c-46-6-74-36-78-76 42 4 68 30 78 76Z" fill="#aab083" opacity=".75"/>
+          <path d="M136 264c34-34 75-40 113-20-31 34-71 40-113 20Z" fill="#8f9570" opacity=".7"/>
+          <path d="M156 236c-31-24-43-55-34-91 33 22 44 53 34 91Z" fill="#c3c79a" opacity=".75"/>
+          <path d="M178 210c45-12 80 0 106 35-47 12-81 0-106-35Z" fill="#7b8260" opacity=".6"/>
+          <path d="M200 181c-17-35-12-66 11-92 20 33 16 65-11 92Z" fill="#b0b686" opacity=".7"/>
+          <path d="M242 152c28-24 58-28 86-14-28 26-58 30-86 14Z" fill="#8f9570" opacity=".55"/>
+          <circle cx="264" cy="108" r="42" fill="#e4dccb" opacity=".55"/>
+          <path d="M250 108c0-24 12-42 34-54M264 54c-14 15-18 34-14 54" fill="none" stroke="#aab083" stroke-width="2" opacity=".65"/>
+        </svg>
+        <div class="hero-panel-head"><span>ОБЪЁМ ОТЧЁТА</span><span class="live-dot"></span></div>
+        <div id="hero-ring" class="hero-ring"></div>
+        <div class="hero-panel-foot">
+          <span>6 разделов</span><span>2026</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats" aria-label="Главные цифры"></section>
+
+    <section class="section overview" id="overview">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">01 · ОБЗОР</p>
+          <h2>Что внутри</h2>
+        </div>
+        <p class="section-note">Ключевые находки и структура отчёта. Нажми на раздел, чтобы отфильтровать результаты.</p>
+      </div>
+      <div class="overview-grid" id="overview-grid"></div>
+    </section>
+
+    <section class="section sections" id="sections">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">02 · РАЗДЕЛЫ</p>
+          <h2>Шесть направлений</h2>
+        </div>
+        <p class="section-note">Здоровье, происхождение, питание, спорт, способности и лекарства.</p>
+      </div>
+      <div class="section-grid" id="section-grid"></div>
+    </section>
+
+    <section class="section results" id="results">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">03 · ВСЕ РЕЗУЛЬТАТЫ</p>
+          <h2>Полный отчёт</h2>
+        </div>
+        <p class="section-note">Поиск по названиям, описаниям и маркерам. Нажми на карточку, чтобы раскрыть подробности.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Поиск по 393 результатам…" autocomplete="off" aria-label="Поиск по результатам">
+        </div>
+        <button id="important-toggle" class="toggle" type="button" aria-pressed="false"><span></span>Только важное</button>
+        <label class="sort-box">
+          <span>Сортировка</span>
+          <select id="sort" aria-label="Сортировка результатов">
+            <option value="section">По разделам</option>
+            <option value="high">Сначала высокие</option>
+            <option value="low">Сначала низкие</option>
+          </select>
+        </label>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Фильтр по разделам"></div>
+      <div class="results-meta" id="results-meta"></div>
+      <div class="entry-grid" id="entry-grid"></div>
+      <button id="more" class="more-btn" type="button" hidden>Показать ещё</button>
+      <div id="empty" class="empty" hidden>
+        <p>Ничего не найдено.</p>
+        <button type="button" id="reset" class="btn-ghost">Сбросить поиск</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-in">
+      <div>
+        <p class="footer-title">КРИСТИНА</p>
+        <p class="footer-note">Данные Genotek из личного кабинета. Обновлено 22.12.2026.</p>
+      </div>
+      <p class="footer-warning">Не является медицинским заключением. Решения о лечении, дозировках и обследованиях обсуждайте с врачом.</p>
+      <a href="#top" class="footer-top">Наверх ↑</a>
+    </div>
+  </footer>
+</div>
+
+<dialog id="entry-dialog" class="entry-dialog" aria-label="Подробности результата">
+  <div class="dialog-shell">
+    <button id="dialog-close" class="dialog-close" type="button" aria-label="Закрыть">×</button>
+    <div id="dialog-content" class="dialog-content"></div>
+  </div>
+</dialog>
+
+<script src="app.js?v=20261222e"></script>
+</body>
+</html>

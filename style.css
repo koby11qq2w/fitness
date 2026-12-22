@@ -486,14 +486,18 @@ code{background:var(--panel);border-radius:4px;padding:1px 4px;font-size:10.5px}
 .wk-cap{font-size:10px;line-height:1.15;color:var(--text);overflow-wrap:anywhere;display:block;text-align:center}
 .wk-item-actions{flex-wrap:wrap;justify-content:flex-end}
 
-/* Кнопка ДНК-отчёта в шапке (только профиль Тимофея) */
+/* Кнопка ДНК-отчёта в шапке: свой отчёт у каждого профиля */
 .dna-link{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 11px;border-radius:7px;
   border:1px solid rgba(40,199,216,.38);background:linear-gradient(145deg,rgba(40,199,216,.16),rgba(40,199,216,.045));
   color:#bff4f8;text-decoration:none;font-size:11.5px;font-weight:600;line-height:1.1;white-space:nowrap;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.025);transition:border-color .15s,background .15s,color .15s}
 .dna-link svg{width:15px;height:15px;flex:none;color:#28c7d8}
 .dna-link:hover{border-color:rgba(40,199,216,.7);background:rgba(40,199,216,.2);color:#fff}
-body[data-p="kristina"] .dna-link{display:none}
+.dna-link.dna-kristina{display:none;border-color:rgba(111,117,83,.55);background:linear-gradient(145deg,rgba(111,117,83,.32),rgba(111,117,83,.12));color:#f3ead8}
+.dna-link.dna-kristina svg{color:#e7dcc4}
+.dna-link.dna-kristina:hover{border-color:rgba(231,220,196,.7);background:rgba(111,117,83,.5);color:#fff}
+body[data-p="kristina"] .dna-link.dna-tim{display:none}
+body[data-p="kristina"] .dna-link.dna-kristina{display:inline-flex}
 @media (max-width:620px){
   .dna-link{padding:5px 8px;min-height:29px;border-radius:50%}
   .dna-link .dna-label{display:none}
