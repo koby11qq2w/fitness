@@ -15,6 +15,7 @@
   const gateGo = $('gate-go');
   const gateErr = $('gate-err');
   const search = $('search');
+  const sort = $('sort');
   const toggle = $('important-toggle');
   const chips = $('chips');
   const entryGrid = $('entry-grid');
@@ -31,7 +32,7 @@
   let entries = [];
   let byId = new Map();
   let booted = false;
-  const state = { section: 'all', important: false, q: '', visible: PAGE_SIZE };
+  const state = { section: 'all', important: false, q: '', visible: PAGE_SIZE, sort: 'section' };
 
   const iconSvg = (name) => {
     const paths = {
@@ -337,7 +338,13 @@
   }
 
   function renderResults() {
-    const list = filtered();
+    const list = filtered().slice();
+    const rankHigh = { high: 0, moderate: 1, carrier: 2, low: 3, normal: 3, nodata: 4, info: 5 };
+    const rankLow = { low: 0, normal: 0, carrier: 1, moderate: 2, high: 3, nodata: 4, info: 5 };
+    if (state.sort !== 'section') {
+      const rank = state.sort === 'low' ? rankLow : rankHigh;
+      list.sort((a, b) => (rank[a.level] == null ? 9 : rank[a.level]) - (rank[b.level] == null ? 9 : rank[b.level]));
+    }
     const shown = list.slice(0, state.visible);
     if (!list.length) {
       entryGrid.innerHTML = '';
@@ -374,6 +381,11 @@
       state.visible = PAGE_SIZE;
       renderResults();
     });
+    sort.addEventListener('change', () => {
+      state.sort = sort.value;
+      state.visible = PAGE_SIZE;
+      renderResults();
+    });
     toggle.addEventListener('click', () => {
       state.important = !state.important;
       toggle.setAttribute('aria-pressed', state.important ? 'true' : 'false');
@@ -385,8 +397,8 @@
       renderResults();
     });
     $('reset').addEventListener('click', () => {
-      state.section = 'all'; state.important = false; state.q = ''; state.visible = PAGE_SIZE;
-      search.value = '';
+      state.section = 'all'; state.important = false; state.q = ''; state.visible = PAGE_SIZE; state.sort = 'section';
+      search.value = ''; sort.value = 'section';
       toggle.setAttribute('aria-pressed', 'false');
       updateChips();
       renderResults();

@@ -354,7 +354,7 @@ main{display:block}
   .donut{width:140px; height:140px}
   .toolbar{flex-direction:column; align-items:stretch}
   .toggle{justify-content:center}
-  .results-meta{flex-direction:column; align-items:flex-start; gap:5px}
+  .results-meta{flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:5px}
   .entry{min-height:150px}
   .entry-dialog{width:100vw; max-height:none; height:100dvh; margin:0}
   .dialog-shell{height:100dvh; max-height:none; border-left:0; border-right:0; clip-path:none}
@@ -400,3 +400,17 @@ main{display:block}
 .panel-link:hover{background:rgba(40,199,216,.16); border-color:rgba(40,199,216,.65)}
 @media (max-width:900px){ .ancestry-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:520px){ .ancestry-grid{grid-template-columns:1fr} }
+
+
+/* Сортировка по уровню */
+.sort-box{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 10px 0 13px;
+  background:rgba(13,25,36,.9);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.sort-box>span{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.sort-box select{min-width:0;max-width:180px;border:0;outline:0;background:transparent;color:var(--text);
+  font:inherit;font-size:12px;padding:10px 0;cursor:pointer}
+.sort-box select option{background:#0f1c27;color:var(--text)}
+.sort-box:focus-within{border-color:rgba(40,199,216,.55);box-shadow:0 0 0 3px rgba(40,199,216,.07)}
+@media (max-width:620px){
+  .sort-box{width:100%;justify-content:space-between}
+  .sort-box select{flex:1;max-width:none;text-align:left}
+}

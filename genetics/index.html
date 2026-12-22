@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0c141c">
 <title>ДНК-отчёт — Генетика</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%230c141c'/%3E%3Cpath d='M14 7c0 8 20 8 20 17S14 33 14 41M34 7c0 8-20 8-20 17s20 9 20 17' fill='none' stroke='%2328c7d8' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261222b">
+<link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body>
 <div id="gate" class="gate" aria-label="Вход в отчёт">
@@ -107,6 +107,14 @@
           <input id="search" type="search" placeholder="Поиск по 394 результатам…" autocomplete="off" aria-label="Поиск по результатам">
         </div>
         <button id="important-toggle" class="toggle" type="button" aria-pressed="false"><span></span>Только важное</button>
+        <label class="sort-box">
+          <span>Сортировка</span>
+          <select id="sort" aria-label="Сортировка результатов">
+            <option value="section">По разделам</option>
+            <option value="high">Сначала высокие</option>
+            <option value="low">Сначала низкие</option>
+          </select>
+        </label>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Фильтр по разделам"></div>
       <div class="results-meta" id="results-meta"></div>
@@ -138,6 +146,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=20261222b"></script>
+<script src="app.js?v=20261222c"></script>
 </body>
 </html>
