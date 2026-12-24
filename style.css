@@ -541,3 +541,7 @@ body[data-p="kristina"] .dna-link.dna-kristina{display:inline-flex}
   .chart-zoom{margin:8px 8px 0}
   .chart-help{padding:7px 10px 10px;font-size:10px}
 }
+.mzoom{min-width:0;border-radius:6px}
+.mzoom svg{width:100%;height:auto;display:block}
+.mzoom.zoomable{cursor:zoom-in;transition:box-shadow .12s}
+.mzoom.zoomable:hover,.mzoom.zoomable:focus-visible{outline:none;box-shadow:0 0 0 1px rgba(94,200,242,.45)}
