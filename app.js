@@ -443,6 +443,7 @@ function entriesFor(exId) {
   return (state.data.log[state.p] || {})[exId] || [];
 }
 function metric(e, kind) {
+  if (kind === "body") return e.kg || 0;
   return kind === "weight" ? e.w : e.r;
 }
 function lastOf(list) {
@@ -825,8 +826,8 @@ function renderMeasure() {
 
   box.innerHTML = `<div class="mwrap">
     <div class="mleft">
-      <div class="mpanel-head"><b>Вес</b><span>кг</span></div>
-      <div class="mpanel">${multiChart(weightSeries, "кг")}${weightTile}</div>
+      <div class="mpanel-head"><b>Вес</b><span class="chart-head-r"><span>кг</span>${wl.length ? `<span class="chart-open" aria-hidden="true">⤢</span>` : ""}</span></div>
+      <div class="mpanel"><div class="mzoom${wl.length ? " zoomable" : ""}"${wl.length ? ` role="button" tabindex="0" aria-label="График веса — открыть крупно"` : ""}>${multiChart(weightSeries, "кг")}</div>${weightTile}</div>
       <div class="mform"><label class="ns-date">дата <input type="date" id="w-date" value="${wDef}" max="${today()}"></label>
         <div class="mform-row one"><label>вес (кг)<input type="number" step="0.1" min="0" max="300" id="w-kg" value="${lastW ? lastW.kg : ""}"></label></div>
         <div class="new-actions"><button class="save-btn" id="w-save">Записать вес</button></div></div>
@@ -848,6 +849,14 @@ function renderMeasure() {
 
   box.querySelectorAll("[data-qw]").forEach((b) => { b.onclick = () => openQuickAdd("weight"); });
   box.querySelectorAll("[data-qg]").forEach((b) => { b.onclick = () => openQuickAdd("girth", b.dataset.qg); });
+  const weightChart = box.querySelector(".mzoom.zoomable");
+  if (weightChart) {
+    const openWeight = () => openChartZoom(wl, "body", "кг", { name: "Вес тела" });
+    weightChart.addEventListener("click", openWeight);
+    weightChart.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openWeight(); }
+    });
+  }
   $("w-save").onclick = async () => {
     const d = $("w-date").value || today();
     const kg = Number($("w-kg").value || 0);
@@ -1534,7 +1543,7 @@ function refresh() {
 
 /* ---------- график ---------- */
 function chartKindTitle(kind) {
-  return kind === "weight" ? "10ПМ (расчёт)" : kind === "time" ? "времени" : "повторов";
+  return kind === "weight" ? "10ПМ (расчёт)" : kind === "time" ? "времени" : kind === "body" ? "веса" : "повторов";
 }
 
 function chartSvg(list, kind, unit, opts) {
