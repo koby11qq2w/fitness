@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0e">
 <title>Тренировки — Тимофей и Кристина</title>
-<link rel="stylesheet" href="style.css?v=20261222b">
+<link rel="stylesheet" href="style.css?v=20261224a">
 </head>
 <body data-p="tim">
 <header class="topbar">
@@ -69,8 +69,22 @@
   <div class="dlg-in" id="dlg-in"></div>
 </dialog>
 
+<dialog id="chart-dlg" class="chart-dlg" aria-labelledby="chart-title">
+  <div class="chart-dlg-in">
+    <div class="chart-dlg-head">
+      <div><h2 id="chart-title">График</h2><div class="sub2" id="chart-sub"></div></div>
+      <div class="chart-dlg-actions">
+        <button class="ghost-add chart-reset" id="chart-reset" type="button">Сброс</button>
+        <button class="x" id="chart-close" type="button" aria-label="Закрыть график">×</button>
+      </div>
+    </div>
+    <div class="chart-zoom" id="chart-zoom"></div>
+    <div class="chart-help">Два пальца — масштаб, перетаскивание — сдвиг. Нажмите на точку — дата и вес.</div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 <script src="shim.js?v=20261213e"></script>
-<script src="app.js?v=20261213e"></script>
+<script src="app.js?v=20261224a"></script>
 </body>
 </html>
