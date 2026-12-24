@@ -196,6 +196,37 @@ function fmtD(iso, full) {
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString("ru-RU");
 const kg = (n) => Math.round(n).toLocaleString("ru-RU");
 
+const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+function fmtMonth(iso, withYear) {
+  const [y, m] = String(iso).split("-");
+  const name = MONTHS_SHORT[Math.max(0, Math.min(11, (+m || 1) - 1))];
+  return name + (withYear && y ? " " + y.slice(2) : "");
+}
+function monthGroups(dates) {
+  const out = [], by = new Map();
+  dates.forEach((d, i) => {
+    const key = String(d).slice(0, 7);
+    let g = by.get(key);
+    if (!g) { g = { key, first: d, sum: 0, n: 0 }; by.set(key, g); out.push(g); }
+    g.sum += i; g.n++;
+  });
+  out.forEach((g, i) => {
+    g.i = g.sum / g.n;
+    g.label = fmtMonth(g.first, i === 0 || g.key.endsWith("-01"));
+  });
+  return out;
+}
+function monthTicks(dates, W) {
+  const groups = monthGroups(dates);
+  if (!groups.length) return [];
+  const maxLabels = Math.max(3, Math.floor(W / 48));
+  let picked = groups;
+  if (groups.length > maxLabels) {
+    const step = Math.ceil(groups.length / maxLabels);
+    picked = groups.filter((g, i) => i % step === 0 || i === groups.length - 1);
+  }
+  return picked.map((g) => ({ ...g, first: g === groups[0], last: g === groups[groups.length - 1] }));
+}
 
 const PIC_ALIAS = { hammerpress: "bench", reardelt: "pecfly", lateral: "pecfly",
   machrow: "row", lattro: "pullups", cablerow: "row", uprightrow: "curl" };
@@ -737,9 +768,12 @@ function multiChart(series, unit) {
     }).join("");
     return `<polyline points="${line}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>${dots}${plabels}`;
   }).join("");
-  const labels = dates.length <= 6
-    ? dates.map((d) => `<text x="${X(d).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="8" fill="#7b828a">${fmtD(d)}</text>`).join("")
-    : `<text x="${PADL}" y="${H - 9}" font-size="8" fill="#7b828a">${fmtD(dates[0])}</text><text x="${W - PADR}" y="${H - 9}" text-anchor="end" font-size="8" fill="#7b828a">${fmtD(dates[dates.length - 1])}</text>`;
+  const Xidx = (i) => PADL + (dates.length === 1 ? 0.5 : i / (dates.length - 1)) * (W - PADL - PADR);
+  const labels = monthTicks(dates, W).map((m) => {
+    const x = Xidx(m.i);
+    const anchor = m.first && m.last ? "middle" : m.first ? "start" : m.last ? "end" : "middle";
+    return `<text x="${x.toFixed(1)}" y="${H - 9}" text-anchor="${anchor}" font-size="8" fill="#7b828a">${m.label}</text>`;
+  }).join("");
   return `<svg viewBox="0 0 ${W} ${H}">${grid}${vlines}
     <line x1="${PADL}" y1="${H - PADB}" x2="${W - PADR}" y2="${H - PADB}" stroke="#3a3f46"/>
     <line x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${H - PADB}" stroke="#3a3f46"/>
@@ -1551,7 +1585,7 @@ function chartSvg(list, kind, unit, opts) {
   const W = opts.W || 760, H = opts.H || 190;
   const PADL = opts.PADL || 46, PADR = opts.PADR || 16, PADT = opts.PADT || 22, PADB = opts.PADB || 34;
   if (!list.length) return `<div class="hintline">Пока нет данных для графика.</div>`;
-  const big = !!opts.big;
+  const big = !!opts.big, fixedY = !!opts.fixedY;
   const vals = list.map((e) => (kind === "weight" ? bestTenRM(e) : metric(e, kind)));
   const mn = Math.min(...vals), mx = Math.max(...vals);
   const lo = mn === mx ? Math.max(0, mn - 5) : mn - (mx - mn) * 0.12;
@@ -1561,8 +1595,8 @@ function chartSvg(list, kind, unit, opts) {
   const ticks = [0, 1 / 3, 2 / 3, 1].map((k) => lo + k * (hi - lo));
   const grid = ticks.map((v) => {
     const y = Y(v);
-    return `<line x1="${PADL}" y1="${y.toFixed(1)}" x2="${W - PADR}" y2="${y.toFixed(1)}" stroke="#2c2f34" stroke-width="1"/>
-      <text class="axis" x="${PADL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end">${Math.round(v)}</text>`;
+    return `<line class="chart-grid" data-tick="${Math.round(v)}" data-y="${y.toFixed(2)}" x1="${fixedY ? 0 : PADL}" y1="${y.toFixed(1)}" x2="${W - PADR}" y2="${y.toFixed(1)}" stroke="#2c2f34" stroke-width="1"/>` +
+      (fixedY ? "" : `<text class="axis" x="${PADL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end">${Math.round(v)}</text>`);
   }).join("");
   const vlines = list.map((e, i) => `<line x1="${X(i).toFixed(1)}" y1="${PADT}" x2="${X(i).toFixed(1)}" y2="${H - PADB}" stroke="#25282d" stroke-width="1"/>`).join("");
   const line = list.map((e, i) => `${X(i).toFixed(1)},${Y(vals[i]).toFixed(1)}`).join(" ");
@@ -1573,18 +1607,16 @@ function chartSvg(list, kind, unit, opts) {
     let lx = X(i), ly = Y(vals[i]) + (valley ? 13 : -6), anchor = "middle";
     if (i === 0) { lx = X(i) + 5; ly = Y(vals[i]) + 13; anchor = "start"; }
     else if (i === list.length - 1) { lx = X(i) - 5; anchor = "end"; }
-    return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="${big ? 11 : 8}" fill="#9aa0a6">${kg(vals[i])}</text>`;
+    return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" font-size="8" fill="#9aa0a6">${kg(vals[i])}</text>`;
   }).join("");
-  const maxLabels = big ? Math.min(8, Math.max(3, Math.floor(W / 70))) : 8;
-  const step = Math.max(1, Math.ceil(list.length / maxLabels));
-  const xlabels = list.map((e, i) => {
-    if (!(i % step === 0 || i === list.length - 1)) return "";
-    const last = i === list.length - 1;
-    const anchor = last ? "end" : i === 0 ? "start" : "middle";
-    return `<text x="${X(i).toFixed(1)}" y="${H - 12}" text-anchor="${anchor}" font-size="${big ? 10.5 : 8}" fill="#7b828a">${fmtD(e.d)}</text>`;
+  const months = monthTicks(list.map((e) => e.d), W);
+  const xlabels = months.map((m) => {
+    const x = X(m.i);
+    const anchor = m.first && m.last ? "middle" : m.first ? "start" : m.last ? "end" : "middle";
+    return `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="${anchor}" font-size="${big ? 10.5 : 8}" fill="#7b828a">${m.label}</text>`;
   }).join("");
-  const axes = `<line x1="${PADL}" y1="${H - PADB}" x2="${W - PADR}" y2="${H - PADB}" stroke="#3a3f46"/>
-    <line x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${H - PADB}" stroke="#3a3f46"/>`;
+  const axes = `<line x1="${fixedY ? 0 : PADL}" y1="${H - PADB}" x2="${W - PADR}" y2="${H - PADB}" stroke="#3a3f46"/>` +
+    (fixedY ? "" : `<line x1="${PADL}" y1="${PADT}" x2="${PADL}" y2="${H - PADB}" stroke="#3a3f46"/>`);
   return `<svg viewBox="0 0 ${W} ${H}"><g class="cz-g">${grid}${vlines}${axes}
     <polyline points="${line}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>
     ${dots}${plabels}${xlabels}</g></svg>`;
@@ -1593,31 +1625,44 @@ function chartSvg(list, kind, unit, opts) {
 /* ---------- увеличенный график: масштаб, сдвиг и подсказка по точке ---------- */
 let chartZoom = null;
 
-function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
+function bindChartZoom(box, svg, list, kind, unit, opts) {
   const tip = $("chart-tip");
+  const plot = box.querySelector(".chart-plot");
+  const yaxis = box.querySelector(".chart-yaxis");
   const dots = Array.from(svg.querySelectorAll(".chart-pt"));
+  const grids = Array.from(svg.querySelectorAll(".chart-grid"));
+  const contentW = opts.contentW, contentH = opts.contentH;
+  const plotW = opts.plotW, plotH = opts.plotH, initialX = opts.initialX;
   const MAXK = 8;
-  let k = 1, tx = 0, ty = 0;
+  let k = 1, vx = initialX, vy = 0;
   const pointers = new Map();
   let gesture = null, moved = false, pressT = 0, selected = -1;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const plotRect = () => plot.getBoundingClientRect();
+  const visibleW = () => plotW / k;
+  const visibleH = () => plotH / k;
 
-  const basePoint = (x, y) => {
-    const pt = svg.createSVGPoint();
-    pt.x = x; pt.y = y;
-    const ctm = svg.getScreenCTM();
-    return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+  const updateYAxis = () => {
+    if (!yaxis) return;
+    const vh = visibleH();
+    const labels = [];
+    grids.forEach((line) => {
+      const y = +line.dataset.y;
+      const sy = (y - vy) / vh * plotH;
+      if (sy >= 6 && sy <= plotH - 6) {
+        labels.push(`<div class="ylab" style="top:${sy.toFixed(1)}px">${line.dataset.tick}</div>`);
+      }
+    });
+    yaxis.innerHTML = labels.join("");
   };
   const apply = () => {
-    g.setAttribute("transform", `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${k.toFixed(4)})`);
+    svg.setAttribute("viewBox", `${vx.toFixed(2)} ${vy.toFixed(2)} ${visibleW().toFixed(2)} ${visibleH().toFixed(2)}`);
+    updateYAxis();
   };
-  const clamp = () => {
-    tx = Math.min(0, Math.max(W * (1 - k), tx));
-    ty = Math.min(0, Math.max(H * (1 - k), ty));
-  };
-  const zoomTo = (nk, ntx, nty) => {
-    k = Math.max(1, Math.min(MAXK, nk));
-    tx = ntx; ty = nty;
-    clamp();
+  const setView = (nk, nvx, nvy) => {
+    k = clamp(nk, 1, MAXK);
+    vx = clamp(nvx, 0, Math.max(0, contentW - visibleW()));
+    vy = clamp(nvy, 0, Math.max(0, contentH - visibleH()));
     apply();
   };
   const hideTip = () => { if (tip) tip.hidden = true; };
@@ -1650,7 +1695,8 @@ function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
     const r = dots[i].getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
-    const minL = tw / 2 + 6, maxL = br.width - tw / 2 - 6;
+    const gutter = yaxis ? yaxis.offsetWidth : 0;
+    const minL = gutter + tw / 2 + 6, maxL = br.width - tw / 2 - 6;
     const left = minL > maxL ? br.width / 2 : Math.min(Math.max(cx - br.left, minL), maxL);
     const below = (cy - br.top) - th - 12 < 4;
     const top = below ? (cy - br.top + 14) : (cy - br.top - 12);
@@ -1665,8 +1711,9 @@ function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
     if (!a || !b) return;
     const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
     const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
-    const q = basePoint(midX, midY);
-    gesture = { type: "pinch", dist, k, content: { x: (q.x - tx) / k, y: (q.y - ty) / k } };
+    const r = plotRect();
+    const px = clamp(midX - r.left, 0, plotW), py = clamp(midY - r.top, 0, plotH);
+    gesture = { type: "pinch", dist, k, content: { x: vx + px / k, y: vy + py / k } };
     moved = true;
   };
 
@@ -1676,7 +1723,7 @@ function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { box.setPointerCapture(e.pointerId); } catch (err) {}
     if (pointers.size === 1) {
-      gesture = { type: "pan", startB: basePoint(e.clientX, e.clientY), startClient: { x: e.clientX, y: e.clientY }, tx, ty };
+      gesture = { type: "pan", startX: e.clientX, startY: e.clientY, vx, vy };
       moved = false;
       pressT = performance.now();
     } else if (pointers.size === 2) {
@@ -1695,14 +1742,16 @@ function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
       if (!a || !b) return;
       const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
       const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
-      const q = basePoint(midX, midY);
-      const nk = Math.max(1, Math.min(MAXK, gesture.k * dist / gesture.dist));
-      zoomTo(nk, q.x - nk * gesture.content.x, q.y - nk * gesture.content.y);
+      const r = plotRect();
+      const px = clamp(midX - r.left, 0, plotW), py = clamp(midY - r.top, 0, plotH);
+      const nk = clamp(gesture.k * dist / gesture.dist, 1, MAXK);
+      const vw = plotW / nk, vh = plotH / nk;
+      setView(nk, gesture.content.x - (px / plotW) * vw, gesture.content.y - (py / plotH) * vh);
       moved = true;
     } else if (gesture.type === "pan") {
-      const q = basePoint(e.clientX, e.clientY);
-      if (Math.hypot(e.clientX - gesture.startClient.x, e.clientY - gesture.startClient.y) > 5) moved = true;
-      zoomTo(k, gesture.tx + (q.x - gesture.startB.x), gesture.ty + (q.y - gesture.startB.y));
+      const dx = e.clientX - gesture.startX, dy = e.clientY - gesture.startY;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      setView(k, gesture.vx - dx / k, gesture.vy - dy / k);
     }
   };
   const finish = (e, cancelled) => {
@@ -1718,17 +1767,19 @@ function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
       moved = false;
     } else if (pointers.size === 1) {
       const p = [...pointers.values()][0];
-      gesture = { type: "pan", startB: basePoint(p.x, p.y), startClient: { x: p.x, y: p.y }, tx, ty };
+      gesture = { type: "pan", startX: p.x, startY: p.y, vx, vy };
       moved = true;
       pressT = performance.now();
     }
   };
   const onWheel = (e) => {
     e.preventDefault();
-    const q = basePoint(e.clientX, e.clientY);
-    const r = { x: (q.x - tx) / k, y: (q.y - ty) / k };
-    const nk = Math.max(1, Math.min(MAXK, k * Math.exp(-e.deltaY * 0.0015)));
-    zoomTo(nk, q.x - nk * r.x, q.y - nk * r.y);
+    const r = plotRect();
+    const px = clamp(e.clientX - r.left, 0, plotW), py = clamp(e.clientY - r.top, 0, plotH);
+    const qx = vx + px / k, qy = vy + py / k;
+    const nk = clamp(k * Math.exp(-e.deltaY * 0.0015), 1, MAXK);
+    const vw = plotW / nk, vh = plotH / nk;
+    setView(nk, qx - (px / plotW) * vw, qy - (py / plotH) * vh);
     hideTip();
   };
 
@@ -1740,8 +1791,9 @@ function bindChartZoom(box, svg, g, list, kind, unit, W, H) {
   box.addEventListener("contextmenu", (e) => e.preventDefault());
   box.addEventListener("gesturestart", (e) => e.preventDefault());
 
+  apply();
   return {
-    reset: () => { zoomTo(1, 0, 0); hideTip(); clearSel(); },
+    reset: () => { setView(1, initialX, 0); hideTip(); clearSel(); },
   };
 }
 
@@ -1752,19 +1804,25 @@ function openChartZoom(list, kind, unit, EX) {
   $("chart-title").textContent = EX.name;
   $("chart-sub").textContent = `динамика ${chartKindTitle(kind)} · ${list.length} ${plural(list.length, "запись", "записи", "записей")}`;
   if (!dlg.open) dlg.showModal();
-  const W = Math.max(260, Math.round(box.clientWidth));
-  const H = Math.max(220, Math.round(box.clientHeight));
-  const narrow = W < 520;
-  box.innerHTML = chartSvg(list, kind, unit, {
-    W, H, big: true,
-    PADL: narrow ? 34 : 46,
-    PADR: narrow ? 10 : 16,
-    PADT: narrow ? 24 : 26,
-    PADB: narrow ? 36 : 38,
-  }) + `<div class="chart-tip" id="chart-tip" hidden></div>`;
-  const svg = box.querySelector("svg");
+  box.innerHTML = `<div class="chart-yaxis" id="chart-yaxis"></div>
+    <div class="chart-plot" id="chart-plot"></div>
+    <div class="chart-tip" id="chart-tip" hidden></div>`;
+  const plot = $("chart-plot");
+  const plotW = Math.max(200, Math.round(plot.clientWidth));
+  const plotH = Math.max(220, Math.round(plot.clientHeight));
+  const narrow = plotW < 520;
+  const stretch = list.length >= 8 ? 4 : 1;
+  const contentW = plotW * stretch, contentH = plotH;
+  plot.innerHTML = chartSvg(list, kind, unit, {
+    W: contentW, H: contentH, big: true, fixedY: true,
+    PADL: narrow ? 8 : 10, PADR: narrow ? 10 : 16,
+    PADT: narrow ? 24 : 26, PADB: narrow ? 36 : 38,
+  });
+  const svg = plot.querySelector("svg");
   if (!svg) return;
-  chartZoom = bindChartZoom(box, svg, svg.querySelector(".cz-g"), list, kind, unit, W, H);
+  chartZoom = bindChartZoom(box, svg, list, kind, unit, {
+    contentW, contentH, plotW, plotH, initialX: Math.max(0, contentW - plotW),
+  });
   const reset = $("chart-reset");
   if (reset) reset.onclick = () => { if (chartZoom) chartZoom.reset(); };
 }
