@@ -519,10 +519,15 @@ body[data-p="kristina"] .dna-link.dna-kristina{display:inline-flex}
 .chart-dlg-head .sub2{font-size:11px;color:var(--muted);margin-top:2px}
 .chart-dlg-actions{display:flex;align-items:center;gap:6px;flex:none}
 .chart-reset{padding:5px 9px}
-.chart-zoom{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;margin:10px 12px 0;
+.chart-zoom{position:relative;display:flex;flex:1 1 auto;min-height:0;overflow:hidden;margin:10px 12px 0;
   background:var(--panel);border-radius:var(--r);touch-action:none;user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none;cursor:grab;overscroll-behavior:contain}
-.chart-zoom svg{width:100%;height:100%;display:block;touch-action:none}
+.chart-yaxis{flex:0 0 42px;position:relative;height:100%;border-right:1px solid #3a3f46;overflow:hidden;
+  pointer-events:none;font-size:11px;color:var(--muted)}
+.chart-yaxis .ylab{position:absolute;right:6px;transform:translateY(-50%);line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.chart-plot{position:relative;flex:1 1 auto;min-width:0;height:100%;overflow:hidden}
+.chart-plot svg{width:100%;height:100%;display:block;touch-action:none}
 .chart-zoom.dragging{cursor:grabbing}
 .chart-zoom .axis{font-size:11px}
 .chart-tip{position:absolute;z-index:2;background:#0b0c0e;border:1px solid #3a3f46;border-radius:8px;
