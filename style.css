@@ -502,3 +502,42 @@ body[data-p="kristina"] .dna-link.dna-kristina{display:inline-flex}
   .dna-link{padding:5px 8px;min-height:29px;border-radius:50%}
   .dna-link .dna-label{display:none}
 }
+
+/* Увеличенный график: открывается по нажатию, масштаб пальцами/колесом, подсказка по точке */
+.chart-head-r{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chart-open{font-size:15px;line-height:1;color:var(--acc)}
+.chart-box.zoomable{cursor:zoom-in;transition:background .12s,box-shadow .12s}
+.chart-box.zoomable:hover,.chart-box.zoomable:focus-visible{background:var(--panel2);outline:none;box-shadow:0 0 0 1px rgba(94,200,242,.45)}
+.chart-pt{transition:stroke .1s}
+.chart-pt.on{stroke:#fff;stroke-width:2}
+.chart-dlg{max-width:min(1100px,96vw);width:100%;max-height:96vh;max-height:96dvh;margin:auto}
+.chart-dlg-in{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  display:flex;flex-direction:column;height:min(82vh,780px);height:min(82dvh,780px)}
+.chart-dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:10px 14px;background:#0b0c0e;border-bottom:1px solid var(--line)}
+.chart-dlg-head h2{margin:0;font-size:16px;font-weight:600;line-height:1.2}
+.chart-dlg-head .sub2{font-size:11px;color:var(--muted);margin-top:2px}
+.chart-dlg-actions{display:flex;align-items:center;gap:6px;flex:none}
+.chart-reset{padding:5px 9px}
+.chart-zoom{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;margin:10px 12px 0;
+  background:var(--panel);border-radius:var(--r);touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;cursor:grab;overscroll-behavior:contain}
+.chart-zoom svg{width:100%;height:100%;display:block;touch-action:none}
+.chart-zoom.dragging{cursor:grabbing}
+.chart-zoom .axis{font-size:11px}
+.chart-tip{position:absolute;z-index:2;background:#0b0c0e;border:1px solid #3a3f46;border-radius:8px;
+  padding:6px 11px;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap;
+  transform:translate(-50%,-100%)}
+.chart-tip.below{transform:translate(-50%,0)}
+.chart-tip .td{font-size:11px;color:var(--muted)}
+.chart-tip .tv{font-size:20px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+.chart-tip .tv small{font-size:11px;font-weight:400;color:var(--muted)}
+.chart-tip .tn{font-size:9.5px;color:var(--muted);margin-top:1px}
+.chart-help{padding:8px 14px 12px;font-size:10.5px;color:var(--muted);line-height:1.3}
+@media (max-width:700px){
+  .chart-dlg{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0}
+  .chart-dlg-in{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;border:0}
+  .chart-dlg-head{padding:8px 10px}
+  .chart-zoom{margin:8px 8px 0}
+  .chart-help{padding:7px 10px 10px;font-size:10px}
+}
