@@ -17,7 +17,7 @@
     done: { label: "Уже работает", cls: "done", color: "#3b82f6" }
   };
   var COLORS = ["#3b82f6", "#e6892a", "#3fbf4f", "#8b5cf6", "#e5484d", "#5ec8f2", "#f59e0b", "#ec4899", "#14b8a6"];
-  var COLUMN_WIDTH = 360, MIN_WIDTH = 260, MAX_WIDTH = 760;
+  var COLUMN_WIDTH = 450, MIN_WIDTH = 360, MAX_WIDTH = 800;
   var CATEGORY_IMG = {
     "Заметки": "img/cat-notes.svg",
     "Голос": "img/cat-voice.svg",
@@ -233,6 +233,9 @@
     if (c.tag && CATEGORY_IMG[c.tag]) return CATEGORY_IMG[c.tag];
     return DEFAULT_IMG;
   }
+  function categoryImage(c) {
+    return (c.tag && CATEGORY_IMG[c.tag]) || DEFAULT_IMG;
+  }
   function findColumn(id) {
     return (state.columns || []).filter(function (c) { return c.id === id; })[0] || null;
   }
@@ -245,6 +248,48 @@
     }
     return null;
   }
+  function cardShots(c) {
+    var out = [];
+    var hasNote = !!(c.note && Array.isArray(c.note.shots) && c.note.shots.length);
+    if (hasNote) {
+      c.note.shots.forEach(function (s) {
+        if (s && s.src) out.push({ src: s.src, caption: s.caption || "", fit: "contain" });
+      });
+      if (c.image && !out.some(function (s) { return s.src === c.image; })) {
+        out.push({ src: c.image, caption: "Обложка заметки", fit: c.image.slice(-4) === ".svg" ? "cover" : "contain" });
+      }
+    } else {
+      var img = cardImage(c);
+      out.push({ src: img, caption: c.tag || "", fit: img.slice(-4) === ".svg" ? "cover" : "contain" });
+    }
+    if (!out.length) {
+      var d = cardImage(c);
+      out.push({ src: d, caption: c.tag || "", fit: d.slice(-4) === ".svg" ? "cover" : "contain" });
+    }
+    return out;
+  }
+  function noteList(items) {
+    if (!items || !items.length) return "";
+    return '<ul class="note-list">' + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+  }
+  function noteHtml(note, showLink, inCard) {
+    if (!note) return "";
+    var h = '<div class="' + (inCard ? "note-block" : "note-body") + '">';
+    h += '<div class="note-head">Из заметки' + (note.title ? " · " + esc(note.title) : "") + "</div>";
+    if (note.summary) h += '<div class="note-sec"><div class="note-h">Суть</div><p>' + esc(note.summary) + "</p></div>";
+    if (note.points && note.points.length) h += '<div class="note-sec"><div class="note-h">Главное</div>' + noteList(note.points) + "</div>";
+    if (note.apply && note.apply.length) h += '<div class="note-sec"><div class="note-h">Что можно применить</div>' + noteList(note.apply) + "</div>";
+    if (note.mentioned && note.mentioned.length) h += '<div class="note-sec"><div class="note-h">Упомянуто</div>' + noteList(note.mentioned) + "</div>";
+    if (showLink && note.source) h += '<a class="note-link" href="' + esc(note.source) + '" target="_blank" rel="noopener">Открыть источник</a>';
+    h += "</div>";
+    return h;
+  }
+  function noteShotsHtml(note) {
+    if (!note || !note.shots || !note.shots.length) return "";
+    return '<div class="note-shots">' + note.shots.map(function (s) {
+      return '<div class="note-shot"><img src="' + esc(s.src) + '" alt="" loading="lazy"><div class="cap">' + esc(s.caption || "") + "</div></div>";
+    }).join("") + "</div>";
+  }
   function renderCard(c) {
     var u = USEFUL[c.useful] || USEFUL.maybe;
     var el = document.createElement("article");
@@ -253,39 +298,75 @@
     el.tabIndex = 0;
     el.style.setProperty("--vc", u.color);
 
+    var text = document.createElement("div");
+    text.className = "card-text";
+    text.innerHTML =
+      '<div class="card-head">' +
+        '<div class="card-top">' +
+          '<span class="grip" title="Перетащить">⠿</span>' +
+          (c.tag ? '<span class="tag">' + esc(c.tag) + "</span>" : "") +
+          '<span class="verdict ' + u.cls + '">' + esc(u.label) + "</span>" +
+        "</div>" +
+        '<h3 class="card-title">' + esc(c.title) + "</h3>" +
+      "</div>" +
+      '<div class="card-scroll">' +
+        '<div class="card-fields">' +
+          (c.what ? '<div class="cf"><div class="cf-label">Что делает</div><p>' + esc(c.what) + "</p></div>" : "") +
+          (c.why ? '<div class="cf"><div class="cf-label">Полезно ли нам</div><p>' + esc(c.why) + "</p></div>" : "") +
+          (c.source ? '<div class="cf"><div class="cf-label">Источник</div><p>' + esc(c.source) + "</p></div>" : "") +
+        "</div>" +
+        (c.note ? noteHtml(c.note, false, true) : "") +
+      "</div>";
+    el.appendChild(text);
+
+    var shots = cardShots(c);
     var media = document.createElement("div");
     media.className = "card-media";
-    var img = document.createElement("img");
-    img.className = "card-img";
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.alt = c.title || "";
-    var fallback = (c.tag && CATEGORY_IMG[c.tag]) || DEFAULT_IMG;
-    img.src = cardImage(c);
-    img.addEventListener("error", function () {
-      if (img.getAttribute("data-fallback") === "1") return;
-      img.setAttribute("data-fallback", "1");
-      img.src = fallback;
-    });
-    media.appendChild(img);
+    media.dataset.idx = "0";
+    media.innerHTML =
+      '<div class="shot-wrap">' +
+        '<img class="shot-img" loading="lazy" decoding="async" alt="' + esc(c.title || "") + '" src="' + esc(shots[0].src) + '">' +
+        (shots.length > 1 ? '<button class="shot-btn prev" type="button" aria-label="Предыдущий скриншот">‹</button><button class="shot-btn next" type="button" aria-label="Следующий скриншот">›</button><span class="shot-count">1 / ' + shots.length + "</span>" : "") +
+      "</div>" +
+      '<div class="shot-cap">' + esc(shots[0].caption || c.tag || "") + "</div>";
     el.appendChild(media);
 
-    var body = document.createElement("div");
-    body.className = "card-body";
-    body.innerHTML =
-      '<div class="card-top">' +
-        '<span class="grip" title="Перетащить">⠿</span>' +
-        (c.tag ? '<span class="tag">' + esc(c.tag) + "</span>" : "") +
-        '<span class="verdict ' + u.cls + '">' + esc(u.label) + "</span>" +
-      "</div>" +
-      '<h3 class="card-title">' + esc(c.title) + "</h3>" +
-      '<div class="card-fields">' +
-        (c.what ? '<div class="cf"><div class="cf-label">Что делает</div><p>' + esc(c.what) + "</p></div>" : "") +
-        (c.why ? '<div class="cf"><div class="cf-label">Полезно ли нам</div><p>' + esc(c.why) + "</p></div>" : "") +
-        (c.source ? '<div class="cf"><div class="cf-label">Источник</div><p>' + esc(c.source) + "</p></div>" : "") +
-      "</div>";
-    el.appendChild(body);
+    var img = media.querySelector(".shot-img");
+    img.style.objectFit = shots[0].fit;
+    img.dataset.fallbackSrc = categoryImage(c);
+    img.dataset.fb = "0";
+    img.addEventListener("error", function () {
+      if (img.dataset.fb === "1") return;
+      img.dataset.fb = "1";
+      img.src = img.dataset.fallbackSrc;
+    });
     return el;
+  }
+  function setShot(media, card, shots, idx) {
+    var shot = shots[idx];
+    var img = media.querySelector(".shot-img");
+    if (!img) return;
+    media.dataset.idx = String(idx);
+    img.dataset.fb = "0";
+    img.style.objectFit = shot.fit;
+    img.src = shot.src;
+    var cap = media.querySelector(".shot-cap");
+    if (cap) cap.textContent = shot.caption || card.tag || "";
+    var cnt = media.querySelector(".shot-count");
+    if (cnt) cnt.textContent = (idx + 1) + " / " + shots.length;
+  }
+  function cycleShot(btn) {
+    var cardEl = btn.closest(".card");
+    if (!cardEl) return;
+    var found = findCard(cardEl.dataset.id);
+    if (!found) return;
+    var media = cardEl.querySelector(".card-media");
+    if (!media) return;
+    var shots = cardShots(found.card);
+    if (shots.length < 2) return;
+    var idx = parseInt(media.dataset.idx || "0", 10) || 0;
+    idx = (idx + (btn.classList.contains("next") ? 1 : -1) + shots.length) % shots.length;
+    setShot(media, found.card, shots, idx);
   }
   function renderColumn(col) {
     var el = document.createElement("section");
@@ -455,6 +536,8 @@
     var grip = e.target.closest(".grip");
     if (e.pointerType !== "mouse" && !grip) return; // на телефоне тянем за ручку
     if (e.target.closest("button, a, input, select, textarea")) return;
+    // Текст заметки внутри карточки прокручивается; тянем за заголовок или картинку.
+    if (e.pointerType === "mouse" && !e.target.closest(".card-head, .card-media, .grip")) return;
 
     var colEl = cardEl.closest(".column");
     var col = colEl && findColumn(colEl.dataset.id);
@@ -661,6 +744,14 @@
       $("f-image").value = found.card.image || "";
       sel.value = found.col.id;
       $("f-del").style.display = "";
+      var preview = $("note-preview");
+      if (found.card.note) {
+        preview.innerHTML = noteHtml(found.card.note, true, false) + noteShotsHtml(found.card.note);
+        preview.hidden = false;
+      } else {
+        preview.innerHTML = "";
+        preview.hidden = true;
+      }
     } else {
       modalCardId = null;
       $("dlg-title").textContent = "Новая функция";
@@ -673,6 +764,8 @@
       $("f-image").value = "";
       sel.value = colId || (state.columns[0] && state.columns[0].id) || "";
       $("f-del").style.display = "none";
+      $("note-preview").innerHTML = "";
+      $("note-preview").hidden = true;
     }
     if (!dialog.open) dialog.showModal();
     setTimeout(function () { $("f-title").focus(); }, 30);
@@ -734,6 +827,8 @@
     if (edit) { startRename(edit.closest(".column").dataset.id); return; }
     var del = e.target.closest(".icon.del");
     if (del) { deleteColumn(del.closest(".column").dataset.id); return; }
+    var shotBtn = e.target.closest(".shot-btn");
+    if (shotBtn) { e.preventDefault(); cycleShot(shotBtn); return; }
     var cardEl = e.target.closest(".card");
     if (cardEl && !e.target.closest(".grip")) {
       openCardDialog(cardEl.dataset.id);
@@ -747,7 +842,7 @@
     if (e.key !== "Enter" && e.key !== " ") return;
     var cardEl = e.target.closest(".card");
     if (!cardEl) return;
-    if (e.target.closest(".grip")) return;
+    if (e.target.closest(".grip, button, a, input, select, textarea")) return;
     e.preventDefault();
     if (!drag) openCardDialog(cardEl.dataset.id);
   });
