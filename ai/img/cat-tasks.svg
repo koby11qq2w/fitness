@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1067">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#141518"/><stop offset="1" stop-color="#1e2024"/>
   </linearGradient>
-  <radialGradient id="glow" cx="50%" cy="38%" r="62%">
+  <radialGradient id="glow" cx="50%" cy="40%" r="62%">
     <stop offset="0" stop-color="#3b82f6" stop-opacity=".20"/>
     <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
   </radialGradient>
 </defs>
-<rect width="900" height="600" fill="url(#bg)"/>
-<rect width="900" height="600" fill="url(#glow)"/>
-<circle cx="450" cy="250" r="150" fill="#0f1114" stroke="#3b82f6" stroke-opacity=".45" stroke-width="3"/>
-
+<rect width="600" height="1067" fill="url(#bg)"/>
+<rect width="600" height="1067" fill="url(#glow)"/>
+<circle cx="300" cy="430" r="150" fill="#0f1114" stroke="#3b82f6" stroke-opacity=".45" stroke-width="3"/>
+<g transform="translate(-150 180)">
       <rect x="370" y="155" width="36" height="36" rx="8" fill="none" stroke="#3b82f6" stroke-width="7"/>
       <path d="M378 173 l8 8 l16 -18" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
       <line x1="438" y1="173" x2="535" y2="173" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
@@ -20,7 +20,7 @@
       <line x1="438" y1="238" x2="525" y2="238" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
       <rect x="370" y="285" width="36" height="36" rx="8" fill="none" stroke="#3b82f6" stroke-width="7"/>
       <path d="M378 303 l8 8 l16 -18" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="438" y1="303" x2="515" y2="303" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/>
-<text x="450" y="510" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="54" font-weight="700" fill="#e8e8ea">Задачи</text>
-<text x="450" y="562" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="22" letter-spacing="4" fill="#9aa0a6">ИИ-ДОСКА</text>
+      <line x1="438" y1="303" x2="515" y2="303" stroke="#3b82f6" stroke-width="8" stroke-linecap="round"/></g>
+<text x="300" y="820" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="48" font-weight="700" fill="#e8e8ea">Задачи</text>
+<text x="300" y="930" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="20" letter-spacing="4" fill="#9aa0a6">ИИ-ДОСКА</text>
 </svg>
