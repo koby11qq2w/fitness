@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#141518"/><stop offset="1" stop-color="#1e2024"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="50%" cy="38%" r="62%">
+    <stop offset="0" stop-color="#3fbf4f" stop-opacity=".20"/>
+    <stop offset="1" stop-color="#3fbf4f" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="900" height="600" fill="url(#bg)"/>
+<rect width="900" height="600" fill="url(#glow)"/>
+<circle cx="450" cy="250" r="150" fill="#0f1114" stroke="#3fbf4f" stroke-opacity=".45" stroke-width="3"/>
+
+      <rect x="365" y="250" width="42" height="90" rx="6" fill="#3fbf4f" fill-opacity=".28" stroke="#3fbf4f" stroke-width="7"/>
+      <rect x="429" y="195" width="42" height="145" rx="6" fill="#3fbf4f" fill-opacity=".28" stroke="#3fbf4f" stroke-width="7"/>
+      <rect x="493" y="135" width="42" height="205" rx="6" fill="#3fbf4f" fill-opacity=".28" stroke="#3fbf4f" stroke-width="7"/>
+      <path d="M365 225 L440 175 L500 195 L545 135" fill="none" stroke="#3fbf4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="545" cy="135" r="9" fill="#3fbf4f"/>
+<text x="450" y="510" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="54" font-weight="700" fill="#e8e8ea">Финансы</text>
+<text x="450" y="562" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="22" letter-spacing="4" fill="#9aa0a6">ИИ-ДОСКА</text>
+</svg>
