@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b0c0e">
 <title>ИИ — функции для внедрения</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235ec8f2'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' font-family='Arial' font-weight='700' fill='%230b0c0e'%3EAI%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261228b">
+<link rel="stylesheet" href="style.css?v=20261228c">
 </head>
 <body>
 <header class="topbar">
@@ -71,6 +71,7 @@
         <input id="f-image" type="text" maxlength="300" placeholder="URL или img/файл; пусто — картинка по категории" autocomplete="off" list="image-presets">
         <datalist id="image-presets"></datalist>
       </label>
+      <div id="note-preview" class="note-preview" hidden></div>
     </div>
     <div class="dialog-actions">
       <button class="btn danger" type="button" id="f-del">Удалить</button>
@@ -93,6 +94,6 @@
 </div>
 
 <div id="toast" class="toast" role="status"></div>
-<script src="app.js?v=20261228d"></script>
+<script src="app.js?v=20261228e"></script>
 </body>
 </html>
