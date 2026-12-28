@@ -310,12 +310,12 @@
         '<h3 class="card-title">' + esc(c.title) + "</h3>" +
       "</div>" +
       '<div class="card-scroll">' +
+        (c.note ? noteHtml(c.note, false, true) : "") +
         '<div class="card-fields">' +
           (c.what ? '<div class="cf"><div class="cf-label">Что делает</div><p>' + esc(c.what) + "</p></div>" : "") +
           (c.why ? '<div class="cf"><div class="cf-label">Полезно ли нам</div><p>' + esc(c.why) + "</p></div>" : "") +
           (c.source ? '<div class="cf"><div class="cf-label">Источник</div><p>' + esc(c.source) + "</p></div>" : "") +
         "</div>" +
-        (c.note ? noteHtml(c.note, false, true) : "") +
       "</div>";
     el.appendChild(text);
 
