@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#141518"/><stop offset="1" stop-color="#1e2024"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="50%" cy="38%" r="62%">
+    <stop offset="0" stop-color="#ec4899" stop-opacity=".20"/>
+    <stop offset="1" stop-color="#ec4899" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="900" height="600" fill="url(#bg)"/>
+<rect width="900" height="600" fill="url(#glow)"/>
+<circle cx="450" cy="250" r="150" fill="#0f1114" stroke="#ec4899" stroke-opacity=".45" stroke-width="3"/>
+
+      <circle cx="450" cy="240" r="105" fill="none" stroke="#ec4899" stroke-width="10"/>
+      <path d="M420 185 L515 240 L420 295 Z" fill="#ec4899" fill-opacity=".75" stroke="#ec4899" stroke-width="4" stroke-linejoin="round"/>
+<text x="450" y="510" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="54" font-weight="700" fill="#e8e8ea">Контент</text>
+<text x="450" y="562" text-anchor="middle" font-family="Arial, 'Segoe UI', sans-serif" font-size="22" letter-spacing="4" fill="#9aa0a6">ИИ-ДОСКА</text>
+</svg>
