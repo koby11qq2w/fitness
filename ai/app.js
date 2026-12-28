@@ -18,6 +18,24 @@
   };
   var COLORS = ["#3b82f6", "#e6892a", "#3fbf4f", "#8b5cf6", "#e5484d", "#5ec8f2", "#f59e0b", "#ec4899", "#14b8a6"];
   var COLUMN_WIDTH = 360, MIN_WIDTH = 260, MAX_WIDTH = 760;
+  var CATEGORY_IMG = {
+    "Заметки": "img/cat-notes.svg",
+    "Голос": "img/cat-voice.svg",
+    "Задачи": "img/cat-tasks.svg",
+    "Финансы": "img/cat-finance.svg",
+    "Инфраструктура": "img/cat-infra.svg",
+    "Спорт": "img/cat-sport.svg",
+    "Почта": "img/cat-mail.svg",
+    "ИИ": "img/cat-ai.svg",
+    "Бизнес": "img/cat-business.svg",
+    "Дизайн": "img/cat-design.svg",
+    "Телефон": "img/cat-phone.svg",
+    "ПК": "img/cat-pc.svg",
+    "Контент": "img/cat-content.svg",
+    "Хобби": "img/cat-hobby.svg",
+    "Дом": "img/cat-home.svg"
+  };
+  var DEFAULT_IMG = "img/cat-ai.svg";
 
   var $ = function (id) { return document.getElementById(id); };
   var boardEl = $("board");
@@ -210,6 +228,11 @@
   }
 
   /* ---------- отрисовка ---------- */
+  function cardImage(c) {
+    if (c.image) return c.image;
+    if (c.tag && CATEGORY_IMG[c.tag]) return CATEGORY_IMG[c.tag];
+    return DEFAULT_IMG;
+  }
   function findColumn(id) {
     return (state.columns || []).filter(function (c) { return c.id === id; })[0] || null;
   }
@@ -229,16 +252,39 @@
     el.dataset.id = c.id;
     el.tabIndex = 0;
     el.style.setProperty("--vc", u.color);
-    el.innerHTML =
+
+    var media = document.createElement("div");
+    media.className = "card-media";
+    var img = document.createElement("img");
+    img.className = "card-img";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = c.title || "";
+    var fallback = (c.tag && CATEGORY_IMG[c.tag]) || DEFAULT_IMG;
+    img.src = cardImage(c);
+    img.addEventListener("error", function () {
+      if (img.getAttribute("data-fallback") === "1") return;
+      img.setAttribute("data-fallback", "1");
+      img.src = fallback;
+    });
+    media.appendChild(img);
+    el.appendChild(media);
+
+    var body = document.createElement("div");
+    body.className = "card-body";
+    body.innerHTML =
       '<div class="card-top">' +
         '<span class="grip" title="Перетащить">⠿</span>' +
-        (c.tag ? '<span class="tag">' + esc(c.tag) + '</span>' : "") +
+        (c.tag ? '<span class="tag">' + esc(c.tag) + "</span>" : "") +
         '<span class="verdict ' + u.cls + '">' + esc(u.label) + "</span>" +
       "</div>" +
       '<h3 class="card-title">' + esc(c.title) + "</h3>" +
-      (c.what ? '<p class="card-what">' + esc(c.what) + "</p>" : "") +
-      (c.why ? '<p class="card-why">' + esc(c.why) + "</p>" : "") +
-      (c.source ? '<div class="card-foot"><span>' + esc(c.source) + "</span></div>" : "");
+      '<div class="card-fields">' +
+        (c.what ? '<div class="cf"><div class="cf-label">Что делает</div><p>' + esc(c.what) + "</p></div>" : "") +
+        (c.why ? '<div class="cf"><div class="cf-label">Полезно ли нам</div><p>' + esc(c.why) + "</p></div>" : "") +
+        (c.source ? '<div class="cf"><div class="cf-label">Источник</div><p>' + esc(c.source) + "</p></div>" : "") +
+      "</div>";
+    el.appendChild(body);
     return el;
   }
   function renderColumn(col) {
@@ -575,12 +621,32 @@
   }
 
   /* ---------- окно карточки ---------- */
+  function fillImagePresets() {
+    var dl = $("image-presets");
+    if (!dl || !state) return;
+    var seen = {}, out = [];
+    Object.keys(CATEGORY_IMG).forEach(function (k) {
+      var v = CATEGORY_IMG[k];
+      if (seen[v]) return;
+      seen[v] = true;
+      out.push('<option value="' + esc(v) + '">Категория: ' + esc(k) + "</option>");
+    });
+    (state.columns || []).forEach(function (col) {
+      (col.cards || []).forEach(function (c) {
+        if (!c.image || seen[c.image]) return;
+        seen[c.image] = true;
+        out.push('<option value="' + esc(c.image) + '">' + esc(c.title) + "</option>");
+      });
+    });
+    dl.innerHTML = out.join("");
+  }
   function openCardDialog(cardId, colId) {
     var dialog = $("card-dialog");
     var sel = $("f-col");
     sel.innerHTML = state.columns.map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.title) + "</option>";
     }).join("");
+    fillImagePresets();
     if (cardId) {
       var found = findCard(cardId);
       if (!found) return;
@@ -592,6 +658,7 @@
       $("f-why").value = found.card.why || "";
       $("f-tag").value = found.card.tag || "";
       $("f-source").value = found.card.source || "";
+      $("f-image").value = found.card.image || "";
       sel.value = found.col.id;
       $("f-del").style.display = "";
     } else {
@@ -603,6 +670,7 @@
       $("f-why").value = "";
       $("f-tag").value = "";
       $("f-source").value = "";
+      $("f-image").value = "";
       sel.value = colId || (state.columns[0] && state.columns[0].id) || "";
       $("f-del").style.display = "none";
     }
@@ -626,7 +694,8 @@
       useful: $("f-useful").value,
       why: $("f-why").value.trim(),
       tag: $("f-tag").value.trim(),
-      source: $("f-source").value.trim()
+      source: $("f-source").value.trim(),
+      image: $("f-image").value.trim()
     };
     if (modalCardId) {
       var found = findCard(modalCardId);
