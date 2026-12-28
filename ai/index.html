@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<title>ИИ — функции для внедрения</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235ec8f2'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' font-family='Arial' font-weight='700' fill='%230b0c0e'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261228a">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div class="brand-text">
+        <h1>ИИ</h1>
+        <span>функции для внедрения</span>
+      </div>
+    </div>
+    <div class="topbar-r">
+      <a class="btn ghost" href="https://naulight.ru/status-claude">← Пульт</a>
+      <button class="btn primary" id="add-col" type="button">+ Колонка</button>
+      <span class="sync" id="sync"><i></i><span id="sync-text">загрузка…</span></span>
+      <button class="btn ghost" id="lock" type="button" title="Забыть пароль на этом устройстве">🔒</button>
+    </div>
+  </div>
+</header>
+<div class="hint">Перетаскивайте карточки мышкой между колонками. Ширину колонки меняйте за правый край, название — двойным кликом. Новую колонку добавьте кнопкой сверху.</div>
+<main id="board" class="board" aria-label="Канбан функций ИИ"></main>
+
+<dialog id="card-dialog" class="dialog">
+  <form id="card-form" class="dialog-in">
+    <div class="dialog-head">
+      <h2 id="dlg-title">Функция</h2>
+      <button class="x" type="button" id="dlg-close" aria-label="Закрыть">×</button>
+    </div>
+    <div class="dialog-body">
+      <label class="field">Название
+        <input id="f-title" type="text" maxlength="120" required autocomplete="off">
+      </label>
+      <div class="field-row">
+        <label class="field">Колонка
+          <select id="f-col"></select>
+        </label>
+        <label class="field">Полезно ли нам
+          <select id="f-useful">
+            <option value="yes">🟢 Да, полезно</option>
+            <option value="maybe">🟡 Возможно</option>
+            <option value="no">⚪ Не сейчас</option>
+            <option value="done">✅ Уже работает</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">Что делает
+        <textarea id="f-what" rows="3" maxlength="600"></textarea>
+      </label>
+      <label class="field">Почему / что даст
+        <textarea id="f-why" rows="3" maxlength="600"></textarea>
+      </label>
+      <div class="field-row">
+        <label class="field">Категория
+          <input id="f-tag" type="text" maxlength="40" placeholder="например, Бизнес" autocomplete="off">
+        </label>
+        <label class="field">Источник
+          <input id="f-source" type="text" maxlength="160" placeholder="заметка, дата, ссылка" autocomplete="off">
+        </label>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn danger" type="button" id="f-del">Удалить</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" type="button" id="f-cancel">Отмена</button>
+      <button class="btn primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <div class="gate-mark" aria-hidden="true"></div>
+    <h2>ИИ — функции для внедрения</h2>
+    <p id="gate-text">Введите пароль. Он тот же, что у «Тренировок»; на новом устройстве спросит один раз.</p>
+    <input id="gate-pw" type="password" placeholder="пароль" autocomplete="current-password">
+    <button class="btn primary" id="gate-go" type="button">Открыть</button>
+    <div class="gate-err" id="gate-err"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="app.js?v=20261228a"></script>
+</body>
+</html>
