@@ -7,6 +7,7 @@
   var API = "https://api.github.com/repos/koby11qq2w/fitness/contents/ai/vault.json";
   var BRANCH = "main";
   var LS_PW = "ai-board-pw";
+  var LS_NO_AUTO = "ai-board-no-auto";
   var PBKDF2_ITER = 300000;
 
   var USEFUL = {
@@ -112,6 +113,7 @@
     ghToken = String(tok || "").trim();
     state = data;
     localStorage.setItem(LS_PW, pw);
+    try { localStorage.removeItem(LS_NO_AUTO); } catch (e) {}
     gateEl.hidden = true;
     $("gate-err").textContent = "";
     render();
@@ -689,6 +691,7 @@
   $("lock").addEventListener("click", function () {
     if (confirm("Забыть пароль на этом устройстве? Придётся ввести его снова.")) {
       localStorage.removeItem(LS_PW);
+      try { localStorage.setItem(LS_NO_AUTO, "1"); } catch (e) {}
       location.reload();
     }
   });
@@ -716,9 +719,12 @@
       catch (e) { try { localStorage.removeItem(LS_PW); } catch (err) {} }
     }
     // Пароль доски совпадает с паролем «Тренировок»: на знакомом устройстве можно открыть сразу.
-    var inherited = "";
-    try { inherited = localStorage.getItem("fit-vault-pw") || ""; } catch (e) {}
-    if (inherited && inherited !== saved) {
+    var inherited = "", noAuto = false;
+    try {
+      inherited = localStorage.getItem("fit-vault-pw") || "";
+      noAuto = localStorage.getItem(LS_NO_AUTO) === "1";
+    } catch (e) {}
+    if (!noAuto && inherited && inherited !== saved) {
       try { await unlock(inherited); return; }
       catch (e) {}
     }
