@@ -105,6 +105,8 @@
     var k = await deriveKey(pw, b64ToBytes(vault.salt));
     var data = JSON.parse(await decryptText(k, vault.dataIv, vault.data));
     var tok = await decryptText(k, vault.tokenIv, vault.token);
+    // В vault токен лежит как JSON-строка; на всякий случай понимаем и сырой текст.
+    try { tok = JSON.parse(tok); } catch (e) {}
     if (!data || !Array.isArray(data.columns)) throw new Error("неверный формат");
     key = k;
     ghToken = String(tok || "").trim();
