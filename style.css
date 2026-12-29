@@ -496,6 +496,12 @@ code{background:var(--panel);border-radius:4px;padding:1px 4px;font-size:10.5px}
 .dna-link.dna-kristina{display:none;border-color:rgba(111,117,83,.55);background:linear-gradient(145deg,rgba(111,117,83,.32),rgba(111,117,83,.12));color:#f3ead8}
 .dna-link.dna-kristina svg{color:#e7dcc4}
 .dna-link.dna-kristina:hover{border-color:rgba(231,220,196,.7);background:rgba(111,117,83,.5);color:#fff}
+
+/* Кнопка поездки в шапке: всегда видна, цвет под текущего человека */
+.dna-link.trip-link{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-text)}
+.dna-link.trip-link svg{color:var(--acc)}
+.dna-link.trip-link:hover{border-color:var(--acc);background:var(--acc-soft);color:#fff;filter:brightness(1.12)}
+
 body[data-p="kristina"] .dna-link.dna-tim{display:none}
 body[data-p="kristina"] .dna-link.dna-kristina{display:inline-flex}
 @media (max-width:620px){

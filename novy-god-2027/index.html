@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141518">
+<meta name="description" content="План поездки в Санкт-Петербург на Новый год 2027: расписание, траты и карта.">
+<title>Новый год 2027 — Петербург</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css?v=20261229a">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="title">Новый год 2027</span>
+      <span class="sub">Петербург · 30.12–05.01</span>
+    </div>
+    <nav class="viewtabs" id="viewtabs" role="tablist" aria-label="Раздел">
+      <button data-v="plan" role="tab" class="on" aria-selected="true">Расписание</button>
+      <button data-v="budget" role="tab" aria-selected="false">Траты</button>
+      <button data-v="map" role="tab" aria-selected="false">Карта</button>
+    </nav>
+    <a class="back" href="https://koby11qq2w.github.io/fitness/" title="Открыть Тренировки">← Тренировки</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="trip-title">
+    <div class="hero-kicker">30 декабря 2026 — 5 января 2027</div>
+    <h1 id="trip-title">Новый год в Петербурге</h1>
+    <p class="hero-sub">Одна ночь в Великом Новгороде, затем пять ночей в Петербурге. Ниже — весь маршрут по дням, деньги и карта.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>7</b> дней</span>
+      <span class="chip"><b>2</b> отеля</span>
+      <span class="chip"><b>33 227 ₽</b> оплачено</span>
+      <span class="chip"><b>31.12</b> Новый год на Дворцовой</span>
+    </div>
+  </section>
+
+  <section class="view" id="view-plan" role="tabpanel" aria-label="Расписание">
+    <div class="day-chips" id="day-chips" role="tablist" aria-label="День"></div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="view" id="view-budget" role="tabpanel" aria-label="Траты" hidden>
+    <div class="section-head">
+      <h2>Траты</h2>
+      <p>Суммы из плана. Оплачено — только жильё; остальное — ориентир.</p>
+    </div>
+    <div class="cards" id="budget-cards"></div>
+    <div class="panel">
+      <div class="panel-head"><h3>Бюджет на двоих</h3><span class="tag">ориентир</span></div>
+      <div id="budget-table"></div>
+      <p class="hint" id="budget-note"></p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Билеты</h3><span class="tag" id="tickets-total"></span></div>
+      <div id="tickets"></div>
+      <p class="hint">Проверено 29.12.2026. Перед покупкой проверь сайт: у Петергофа онлайн-продажа временно недоступна.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-map" role="tabpanel" aria-label="Карта" hidden>
+    <div class="section-head">
+      <h2>Карта</h2>
+      <p>Точки по дням и маршрут 31 декабря. Нажми на точку — адрес и подсказка.</p>
+    </div>
+    <div class="day-chips" id="map-chips" role="tablist" aria-label="День на карте"></div>
+    <div class="map-wrap">
+      <div id="map" aria-label="Карта поездки"></div>
+      <div class="map-fallback" id="map-fallback" hidden>Не удалось загрузить карту. Проверь интернет или открой страницу позже.</div>
+    </div>
+    <div class="legend" aria-label="Обозначения">
+      <span><i class="pin hotel"></i> отель</span>
+      <span><i class="pin food"></i> еда</span>
+      <span><i class="pin sight"></i> место</span>
+      <span><i class="line day"></i> кольцо 31.12</span>
+      <span><i class="line evening"></i> вечером к Дворцовой</span>
+    </div>
+    <p class="hint">30.12 — Великий Новгород, отдельная кнопка. 31.12: 9,7 км днём и 3,5 км вечером. Карта работает при подключении к интернету.</p>
+  </section>
+
+  <footer class="foot">
+    <span>Кристина и Тимофей · 2027</span>
+    <span>План обновлён 29.12.2026</span>
+  </footer>
+</main>
+
+<noscript>
+  <div class="noscript">Для расписания, трат и карты нужен JavaScript. Включи его в браузере.</div>
+</noscript>
+
+<script src="data.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="app.js?v=20261229a"></script>
+</body>
+</html>
