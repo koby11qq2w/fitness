@@ -60,6 +60,9 @@
         '</div>' +
       '</div>'
     )).join('');
+    const routeLinks = (day.yandex || []).map((l) =>
+      '<a class="route-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + ' ↗</a>'
+    ).join('');
     el.innerHTML =
       '<div class="day-head">' +
         '<div>' +
@@ -70,6 +73,7 @@
       '</div>' +
       '<h3 class="day-title">' + esc(day.title) + '</h3>' +
       '<p class="day-summary">' + esc(day.summary) + '</p>' +
+      (routeLinks ? '<div class="day-links"><span class="day-links-label">Яндекс.Карты:</span>' + routeLinks + '</div>' : '') +
       '<div class="timeline">' + items + '</div>';
     return el;
   }

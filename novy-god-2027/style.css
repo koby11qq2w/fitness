@@ -74,6 +74,11 @@ main{padding:12px 12px 26px;display:flex;flex-direction:column;gap:12px;max-widt
 .day-title{margin:5px 0 2px;font-size:14.5px;font-weight:600;line-height:1.2}
 .day-summary{margin:0;color:var(--muted);font-size:11.5px;line-height:1.4}
 .today-badge{flex:none;background:#12303f;color:#b9eaff;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:600;white-space:nowrap}
+.day-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 0}
+.day-links-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.route-link{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(247,168,216,.38);background:var(--acc-soft);
+  color:var(--acc-text);border-radius:20px;padding:3px 9px;font-size:10.5px;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap}
+.route-link:hover{filter:brightness(1.12);border-color:var(--acc);color:#fff}
 .timeline{margin-top:10px}
 .tl-item{display:grid;grid-template-columns:98px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .tl-time{color:var(--acc);font-size:11px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
