@@ -144,7 +144,8 @@ main{padding:12px 12px 26px;display:flex;flex-direction:column;gap:12px;max-widt
 .legend .pin.food{background:var(--orange)}
 .legend .pin.sight{background:var(--blue)}
 .legend .line{width:20px;height:0;border-top:2px solid var(--acc);display:inline-block}
-.legend .line.evening{border-top:2px dashed var(--blue)}
+.legend .line.auto{border-top-color:var(--blue)}
+.legend .line.evening{border-top:2px dashed var(--acc)}
 
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:10.5px;padding:4px 2px 0}
 .noscript{margin:12px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--muted);font-size:12px}

@@ -196,20 +196,17 @@
       bounds.extend(p.coords);
     });
 
-    if (mapDay === '31.12' || mapDay === 'all') {
-      const loop = L.polyline(data.routes.dayLoop, {
-        color: '#f7a8d8', weight: 3, opacity: 0.82, interactive: false
-      });
-      loop.addTo(mapLayer);
-      data.routes.dayLoop.forEach((c) => bounds.extend(c));
-      if (mapDay === '31.12') {
-        const evening = L.polyline(data.routes.evening, {
-          color: '#5ec8f2', weight: 2, opacity: 0.78, dashArray: '5,7', interactive: false
-        });
-        evening.addTo(mapLayer);
-        data.routes.evening.forEach((c) => bounds.extend(c));
-      }
-    }
+    const dayRoutes = (data.routes && data.routes.byDay && data.routes.byDay[mapDay]) || [];
+    dayRoutes.forEach((route) => {
+      const style = route.mode === 'auto'
+        ? { color: '#5ec8f2', weight: 3, opacity: 0.8 }
+        : route.mode === 'evening'
+          ? { color: '#f7a8d8', weight: 2, opacity: 0.8, dashArray: '5,7' }
+          : { color: '#f7a8d8', weight: 3, opacity: 0.82 };
+      const line = L.polyline(route.points, Object.assign({ interactive: false }, style));
+      line.addTo(mapLayer);
+      route.points.forEach((c) => bounds.extend(c));
+    });
 
     if (mapDay === '30.12') {
       map.setView(hotelView(), 14);
