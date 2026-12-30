@@ -88,10 +88,10 @@
   /* ---------- Траты ---------- */
   function renderBudget() {
     const cards = [
-      { label: 'Оплачено', value: money(data.budget.paid), hint: 'два отеля', cls: 'ok' },
-      { label: 'Билеты', value: money(data.ticketsTotal), hint: 'Охта, Спас, Исаакий, Петергоф', cls: 'info' },
-      { label: 'Без дороги', value: data.budget.totalNoRoad, hint: 'еда, билеты, запас', cls: 'warn' },
-      { label: 'С дорогой', value: data.budget.totalWithRoad, hint: '+ бензин и платные участки', cls: 'total' }
+      { label: 'Оплачено', value: money(data.budget.paid), hint: 'отели', cls: 'ok' },
+      { label: 'Еда', value: money(data.budget.food), hint: 'по средним чекам', cls: 'info' },
+      { label: 'Билеты', value: money(data.ticketsTotal), hint: 'Охта, Спас, Исаакий, Петергоф', cls: 'warn' },
+      { label: 'Итого', value: data.budget.totalWithRoad, hint: 'с дорогой и парковкой', cls: 'total' }
     ];
     $('#budget-cards').innerHTML = cards.map((c) => (
       '<div class="card ' + esc(c.cls) + '">' +
